@@ -1,7 +1,7 @@
 // E16 « Suivi terrain de la tournée » — UC14 Mettre à jour l'avancement d'une tournée (Chef d'équipe, téléphone).
 import { useEffect, useState } from 'react';
 import {
-  Charge, Retour, Titre, aujourdhui, dateFr, dateHeureFr, kg, libelle, useAction, useDonnees,
+  Charge, Progression, Retour, Statut, Titre, aujourdhui, dateFr, dateHeureFr, kg, libelle, useAction, useDonnees,
 } from '../../composants/commun.jsx';
 import { appeler, envoyer, lire, motif } from '../../services/api.js';
 import { NS, liste, racine, ressourcesDe } from '../../services/xml.js';
@@ -75,11 +75,11 @@ export default function Terrain() {
               )}
               <section className="fiche">
                 <h2>Tournée du {dateFr(t.date)} — {libelle(t.statut)}</h2>
-                <p>Pressoir : {t.nomPressoir} · avancement : <progress max="100" value={t.avancement} /> {t.avancement} %</p>
+                <p>Pressoir : {t.nomPressoir} · avancement : <Progression valeur={t.avancement} /></p>
                 <ul className="details">
                   {affectations.map((a) => (
                     <li key={a.idRecolte}>{a.nomVerger} — estimé {kg(a.quantiteEstimee)}
-                      {a.quantiteRecoltee && ` · récolté ${kg(a.quantiteRecoltee)} (benne ${a.idBenne})`} · {libelle(a.statutVerger)}</li>
+                      {a.quantiteRecoltee && ` · récolté ${kg(a.quantiteRecoltee)} (benne ${a.idBenne})`} <Statut code={a.statutVerger} /></li>
                   ))}
                 </ul>
                 <p>Ressources : {affectees.length === 0 ? 'non encore affectées par la logistique'

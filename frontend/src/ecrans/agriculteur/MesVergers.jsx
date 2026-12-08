@@ -1,7 +1,7 @@
 // E05 « Mes vergers » — UC04 Gérer ses vergers.
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Charge, Pastille, Retour, Titre, libelle, useAction, useDonnees, useReferentiels,
+  Charge, EtatVide, Pastille, Retour, Statut, Titre, libelle, useAction, useDonnees, useReferentiels,
 } from '../../composants/commun.jsx';
 import { appeler, lire } from '../../services/api.js';
 import { liste, racine } from '../../services/xml.js';
@@ -31,11 +31,11 @@ export default function MesVergers() {
 
   return (
     <main className="carte">
-      <Titre ecran="E05">Mes vergers</Titre>
+      <Titre ecran="E05" sousTitre="Vos vergers, leur maturité et le statut de leur dernière récolte.">Mes vergers</Titre>
       <Retour retour={retour} />
       <Charge etat={etat}>
         {(vergers) => (vergers.length === 0
-          ? <p className="info">Aucun verger : ajoutez votre premier verger.</p>
+          ? <EtatVide icone="verger" titre="Aucun verger" action={<Link className="bouton" to="/agriculteur/vergers/nouveau">Ajouter un verger</Link>}>Ajoutez votre premier verger pour pouvoir déclarer une récolte.</EtatVide>
           : (
             <table>
               <thead><tr><th>Nom</th><th>Superficie</th><th>Variété</th><th>Maturité</th><th>Statut</th><th /></tr></thead>
@@ -46,7 +46,7 @@ export default function MesVergers() {
                     <td>{v.superficie} ha</td>
                     <td>{liste(v.variete).map(nomVariete).join(', ')}</td>
                     <td><Pastille niveau={v.niveauMaturite} seuil={seuil} /> {v.niveauMaturite ? `${v.niveauMaturite} %` : '—'}</td>
-                    <td>{v.statut ? libelle(v.statut) : '—'}</td>
+                    <td><Statut code={v.statut} /></td>
                     <td className="boutons-ligne">
                       <button type="button" className="petit" onClick={() => naviguer(`/agriculteur/vergers/${v.id}`)}>Modifier</button>
                       <button type="button" className="petit danger" onClick={() => supprimer(v)}>Supprimer</button>

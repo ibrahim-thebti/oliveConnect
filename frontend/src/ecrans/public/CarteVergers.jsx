@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import CarteLeaflet from '../../composants/CarteLeaflet.jsx';
 import {
-  Charge, Pastille, Titre, couleurMaturite, libelle, useDonnees, useReferentiels,
+  Charge, Pastille, Statut, Titre, couleurMaturite, libelle, useDonnees, useReferentiels,
 } from '../../composants/commun.jsx';
 import { lire, requete } from '../../services/api.js';
 import { liste } from '../../services/xml.js';
@@ -76,7 +76,7 @@ export default function CarteVergers() {
                 <h2>{selection.nom}{selection.mien === 'true' && ' (mon verger)'}</h2>
                 <p>Variétés : {liste(selection.variete).map(nomVariete).join(', ')}</p>
                 <p>Maturité : {selection.niveauMaturite ? `${selection.niveauMaturite} %` : 'non mesurée'}</p>
-                <p>Statut de récolte : {selection.statutRecolte ? libelle(selection.statutRecolte) : 'aucune récolte'}</p>
+                <p>Statut de récolte : {selection.statutRecolte ? <Statut code={selection.statutRecolte} /> : 'aucune récolte'}</p>
                 {etendue && <p>Demandes en cours : {selection.demandesEnCours} · Alertes en cours : {selection.alertesEnCours}</p>}
               </section>
             )}
@@ -90,7 +90,7 @@ export default function CarteVergers() {
                       <td>{v.nom}{v.mien === 'true' && ' ★'}</td>
                       <td>{liste(v.variete).map(nomVariete).join(', ')}</td>
                       <td><Pastille niveau={v.niveauMaturite} seuil={seuil} /> {v.niveauMaturite ? `${v.niveauMaturite} %` : '—'}</td>
-                      <td>{v.statutRecolte ? libelle(v.statutRecolte) : '—'}</td>
+                      <td><Statut code={v.statutRecolte} /></td>
                       {etendue && <><td>{v.demandesEnCours}</td><td>{v.alertesEnCours}</td></>}
                     </tr>
                   ))}

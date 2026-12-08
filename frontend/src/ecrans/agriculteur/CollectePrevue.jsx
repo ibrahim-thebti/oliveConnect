@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Charge, Retour, Titre, aujourdhui, dateFr, kg, libelle, useAction, useDonnees,
+  Charge, Retour, Statut, Titre, aujourdhui, dateFr, kg, useAction, useDonnees,
 } from '../../composants/commun.jsx';
 import { appeler, envoyer, lire } from '../../services/api.js';
 import { NS, liste, racine } from '../../services/xml.js';
@@ -63,7 +63,7 @@ export default function CollectePrevue() {
                       <td>{dateFr(x.dateTournee || x.recolte.dateSouhaitee)}</td>
                       <td>{x.recolte.nomVerger}</td>
                       <td>{x.dateTournee ? `Tournée du ${dateFr(x.dateTournee)}` : 'Non planifiée'}</td>
-                      <td>{libelle(x.recolte.statutDemande)} · {libelle(x.recolte.statut)}</td>
+                      <td className="boutons-ligne"><Statut code={x.recolte.statutDemande} /> <Statut code={x.recolte.statut} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -75,7 +75,7 @@ export default function CollectePrevue() {
                     <li>Date souhaitée : {dateFr(c.recolte.dateSouhaitee)} · quantité estimée : {kg(c.recolte.quantiteEstimee)}</li>
                     <li>Date de collecte : {c.dateTournee ? dateFr(c.dateTournee) : 'à planifier par le responsable de collecte'}</li>
                     <li>Équipe : {c.chef || '—'}{c.pressoir && ` · pressoir : ${c.pressoir}`}</li>
-                    <li>Statut de la tournée : {c.statutTournee ? libelle(c.statutTournee) : '—'}
+                    <li>Statut de la tournée : <Statut code={c.statutTournee} />
                       {c.avancement && ` (${c.avancement} %)`}</li>
                   </ul>
                   <form onSubmit={modifier} noValidate className="ligne-champs">
