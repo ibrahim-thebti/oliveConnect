@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Systèmes externes simulés (acteurs secondaires 2.2, nœuds externes 3.1) : service météo / capteurs et
+  système du pressoir. [D] Application Java SE autonome (serveur HTTP du JDK, aucune dépendance) lancée à côté
+  du serveur OliveConnect : elle ne partage aucun code avec lui, comme un vrai système externe.
+  Lancement : java -jar olivecollect-simulateurs/target/olivecollect-simulateurs.jar   (port 9090)
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>tn.oliveconnect</groupId>
+        <artifactId>olivecollect</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>olivecollect-simulateurs</artifactId>
+    <packaging>jar</packaging>
+    <name>OliveConnect - Systèmes externes simulés</name>
+
+    <build>
+        <finalName>olivecollect-simulateurs</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.1</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>tn.oliveconnect.simulateurs.Simulateurs</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

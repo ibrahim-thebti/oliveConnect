@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - catalogue des schémas.
+  Ce schéma ne déclare rien : il importe chaque espace de noms pour que ValidateurXSD
+  valide n'importe quel document OliveConnect avec un seul objet Schema.
+  Ajouter ici chaque nouveau schéma.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" version="1.0">
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/comptes" schemaLocation="comptes.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/vergers" schemaLocation="vergers.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/alertes" schemaLocation="alertes.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/collectes" schemaLocation="collectes.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/ressources" schemaLocation="ressources.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/pressoirs" schemaLocation="pressoirs.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/echanges" schemaLocation="echanges.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/suivi" schemaLocation="suivi.xsd"/>
+</xs:schema>

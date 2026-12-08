@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Artefact olivecollect-api.war (3.1) : composants Services REST, composants métier et Accès aux données XML (3.2).
+  Les classes d'entité sont générées par xjc depuis xml/schemas (un paquetage Java par espace de noms :
+  http://oliveconnect.tn/comptes -> tn.oliveconnect.comptes, le paquetage du composant « Comptes »).
+  L'interface React compilée (frontend/dist) est ajoutée au war.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>tn.oliveconnect</groupId>
+        <artifactId>olivecollect</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>olivecollect-api</artifactId>
+    <packaging>war</packaging>
+    <name>OliveConnect - API REST</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>tn.oliveconnect</groupId>
+            <artifactId>olivecollect-xml</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.jaxb</groupId>
+            <artifactId>jaxb-runtime</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>olivecollect-api</finalName>
+        <plugins>
+            <!-- XSD -> classes JAXB (les schémas restent la référence, Partie 3 §2) -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>jaxb2-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>xjc</id>
+                        <goals>
+                            <goal>xjc</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <sources>
+                        <source>${depot.racine}/xml/schemas</source>
+                    </sources>
+                    <xjcSourceExcludeFilters>
+                        <filter implementation="org.codehaus.mojo.jaxb2.shared.filters.pattern.PatternFileFilter">
+                            <patterns>
+                                <pattern>oliveconnect\.xsd</pattern>
+                            </patterns>
+                        </filter>
+                    </xjcSourceExcludeFilters>
+                    <noPackageLevelAnnotations>false</noPackageLevelAnnotations>
+                    <extension>true</extension>
+                    <locale>fr</locale>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <documents.xml>${depot.racine}/xml/documents</documents.xml>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <configuration>
+                    <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <webResources>
+                        <!-- Interface React compilée par « npm run build » (absente : API seule) -->
+                        <resource>
+                            <directory>${depot.racine}/frontend/dist</directory>
+                        </resource>
+                    </webResources>
+                </configuration>
+            </plugin>
+            <!-- Serveur d'applications Jakarta EE (nœud « Serveur d'application » de la 3.1) : Open Liberty -->
+            <plugin>
+                <groupId>io.openliberty.tools</groupId>
+                <artifactId>liberty-maven-plugin</artifactId>
+                <configuration>
+                    <serverName>oliveconnect</serverName>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

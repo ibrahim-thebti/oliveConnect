@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - paquetage « Gestion des ressources » (classes de l'étape 2.3).
+  Espace de noms : http://oliveconnect.tn/ressources
+  Ressource (généralisation : OuvrierSaisonnier, Tracteur, Benne, Materiel), Approvisionnement, TypeMateriel,
+  StatutApprovisionnement ; documents des cas UC15 (E17), UC16 (E18), UC17 (E19), UC18 (E20).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/ressources"
+           xmlns="http://oliveconnect.tn/ressources"
+           xmlns:c="http://oliveconnect.tn/commun"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+
+    <!-- RG18.2 : filets et vibreurs -->
+    <xs:simpleType name="TypeMateriel">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="FILET"/>
+            <xs:enumeration value="VIBREUR"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="StatutApprovisionnement">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="PREVU"/>
+            <xs:enumeration value="LIVRE"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <!-- RG15.1 : une ressource est d'un seul type -->
+    <xs:simpleType name="TypeRessource">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="OUVRIER"/>
+            <xs:enumeration value="TRACTEUR"/>
+            <xs:enumeration value="BENNE"/>
+            <xs:enumeration value="MATERIEL"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- UC15 A2 : indisponibilité sur une période (panne, absence) -->
+    <xs:complexType name="Periode">
+        <xs:sequence>
+            <xs:element name="debut" type="xs:date"/>
+            <xs:element name="fin" type="xs:date"/>
+            <xs:element name="motif" type="c:TexteNonVide" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Classe Ressource (2.3), abstraite : collection « ressources » (un document par code) -->
+    <xs:complexType name="Ressource" abstract="true">
+        <xs:sequence>
+            <xs:element name="code" type="c:Identifiant"/>
+            <xs:element name="disponible" type="xs:boolean"/>
+            <xs:element name="indisponibilite" type="Periode" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="OuvrierSaisonnier">
+        <xs:complexContent>
+            <xs:extension base="Ressource">
+                <xs:sequence>
+                    <xs:element name="nom" type="c:TexteNonVide"/>
+                    <xs:element name="telephone" type="c:Telephone"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+    <xs:complexType name="Tracteur">
+        <xs:complexContent>
+            <xs:extension base="Ressource">
+                <xs:sequence>
+                    <xs:element name="immatriculation" type="c:TexteNonVide"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+    <xs:complexType name="Benne">
+        <xs:complexContent>
+            <xs:extension base="Ressource">
+                <xs:sequence>
+                    <!-- RG15.2 capacité strictement positive (kg) -->
+                    <xs:element name="capacite" type="c:QuantitePositive"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+    <xs:complexType name="Materiel">
+        <xs:complexContent>
+            <xs:extension base="Ressource">
+                <xs:sequence>
+                    <xs:element name="type" type="TypeMateriel"/>
+                    <xs:element name="quantiteStock" type="xs:nonNegativeInteger"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:element name="ouvrier" type="OuvrierSaisonnier"/>
+    <xs:element name="tracteur" type="Tracteur"/>
+    <xs:element name="benne" type="Benne"/>
+    <xs:element name="materiel" type="Materiel"/>
+
+    <xs:group name="UneRessource">
+        <xs:choice>
+            <xs:element ref="ouvrier"/>
+            <xs:element ref="tracteur"/>
+            <xs:element ref="benne"/>
+            <xs:element ref="materiel"/>
+        </xs:choice>
+    </xs:group>
+
+    <xs:element name="ressources">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:group ref="UneRessource" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC15 A2 : déclarer une indisponibilité -> tournées impactées -->
+    <xs:element name="indisponibilite" type="Periode"/>
+    <xs:element name="tourneesImpactees">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="message" type="c:TexteNonVide"/>
+                <xs:element name="idTournee" type="c:Identifiant" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC16 / E18 : besoins de la tournée et ressources disponibles à sa date -->
+    <xs:element name="besoinsTournee">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="idTournee" type="c:Identifiant"/>
+                <xs:element name="date" type="xs:date"/>
+                <xs:element name="quantiteEstimee" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="verger" type="c:TexteNonVide" maxOccurs="unbounded"/>
+                <xs:element name="affectees">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:group ref="UneRessource" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="disponibles">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:group ref="UneRessource" minOccurs="0" maxOccurs="unbounded"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="capaciteCumulee" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="affectationsValidees" type="xs:boolean"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC16 : affecter(idTournee, idRessource) -> capacité cumulée des bennes -->
+    <xs:element name="affectationConfirmee">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="message" type="c:TexteNonVide"/>
+                <xs:element name="capaciteCumulee" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="quantiteEstimee" type="c:QuantitePositiveOuNulle"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC17 / E19 : calendrier ressources x jours ; RG17.1 indisponibilités visibles -->
+    <xs:element name="calendrier">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="debut" type="xs:date"/>
+                <xs:element name="fin" type="xs:date"/>
+                <xs:element name="ligne" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="code" type="c:Identifiant"/>
+                            <xs:element name="type" type="TypeRessource"/>
+                            <xs:element name="libelle" type="c:TexteNonVide"/>
+                            <xs:element name="jour" minOccurs="0" maxOccurs="unbounded">
+                                <xs:complexType>
+                                    <xs:sequence>
+                                        <xs:element name="date" type="xs:date"/>
+                                        <xs:element name="idTournee" type="c:Identifiant" minOccurs="0"/>
+                                        <xs:element name="indisponible" type="xs:boolean"/>
+                                    </xs:sequence>
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Classe Approvisionnement (2.3) : collection « approvisionnements » ; « approvisionne » un Materiel -->
+    <xs:complexType name="Approvisionnement">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant" minOccurs="0"/>
+            <xs:element name="codeMateriel" type="c:Identifiant"/>
+            <xs:element name="quantite" type="xs:positiveInteger"/>
+            <xs:element name="datePrevue" type="xs:date"/>
+            <xs:element name="statut" type="StatutApprovisionnement" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="approvisionnement" type="Approvisionnement"/>
+
+    <!-- UC18 / E20 : stock de matériel, besoins des tournées planifiées, approvisionnements -->
+    <xs:element name="approvisionnements">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="materiel" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="besoin" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="type" type="TypeMateriel"/>
+                            <xs:element name="quantite" type="xs:nonNegativeInteger"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element ref="approvisionnement" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

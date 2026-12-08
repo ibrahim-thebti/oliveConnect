@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - paquetage « Gestion des vergers » (classes de l'étape 2.3).
+  Espace de noms : http://oliveconnect.tn/vergers
+  Verger, Parcelle (composition), MesureMaturite (composition), ReleveMeteo, SourceMesure ;
+  documents des cas UC04 (E05, E06), UC25 (géolocalisation) et des données du service météo / capteurs.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/vergers"
+           xmlns="http://oliveconnect.tn/vergers"
+           xmlns:c="http://oliveconnect.tn/commun"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+
+    <!-- Énumération SourceMesure (2.3) -->
+    <xs:simpleType name="SourceMesure">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="CAPTEUR"/>
+            <xs:enumeration value="AGRICULTEUR"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Classe MesureMaturite (2.3), composée dans Verger -->
+    <xs:complexType name="MesureMaturite">
+        <xs:sequence>
+            <xs:element name="dateHeure" type="xs:dateTime"/>
+            <xs:element name="niveau" type="c:NiveauMaturite"/>
+            <xs:element name="source" type="SourceMesure"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Classe ReleveMeteo (2.3) -->
+    <xs:complexType name="ReleveMeteo">
+        <xs:sequence>
+            <xs:element name="dateHeure" type="xs:dateTime"/>
+            <xs:element name="temperature" type="xs:decimal"/>
+            <xs:element name="pluie" type="c:QuantitePositiveOuNulle"/>
+            <xs:element name="humidite" type="c:NiveauMaturite"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Classe Parcelle (2.3), composée dans Verger ; « est plantée de » une VarieteOlive (code) -->
+    <xs:complexType name="Parcelle">
+        <xs:sequence>
+            <xs:element name="numero" type="c:TexteNonVide"/>
+            <xs:element name="superficie" type="c:QuantitePositive"/>
+            <xs:element name="variete" type="c:Identifiant"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!--
+      Classe Verger (2.3) : collection « vergers ».
+      id et idAgriculteur sont absents dans le formulaire E06 et fixés par le serveur.
+      /niveauMaturite est dérivé : dernière MesureMaturite.
+      [D] Les relevés météo sont gardés dans le verger (les 10 derniers), comme les mesures de maturité.
+    -->
+    <xs:complexType name="Verger">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant" minOccurs="0"/>
+            <xs:element name="idAgriculteur" type="c:Identifiant" minOccurs="0"/>
+            <xs:element name="nom" type="c:TexteNonVide"/>
+            <xs:element name="superficie" type="c:QuantitePositive"/>
+            <xs:element name="latitude" type="c:Latitude"/>
+            <xs:element name="longitude" type="c:Longitude"/>
+            <xs:element name="variete" type="c:Identifiant" maxOccurs="unbounded"/>
+            <xs:element name="parcelle" type="Parcelle" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="niveauMaturite" type="c:NiveauMaturite" minOccurs="0"/>
+            <xs:element name="mesureMaturite" type="MesureMaturite" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="releveMeteo" type="ReleveMeteo" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="verger" type="Verger"/>
+    <xs:element name="vergers">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="verger" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC25 : demande de position (GPS du téléphone si disponible) -->
+    <xs:element name="demandePosition">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="latitude" type="c:Latitude" minOccurs="0"/>
+                <xs:element name="longitude" type="c:Longitude" minOccurs="0"/>
+                <xs:element name="idVerger" type="c:Identifiant" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC25 : position proposée (GPS + verger le plus proche, ou position enregistrée du verger : A1) -->
+    <xs:simpleType name="SourcePosition">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="GPS"/>
+            <xs:enumeration value="VERGER"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:element name="positionProposee">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="latitude" type="c:Latitude"/>
+                <xs:element name="longitude" type="c:Longitude"/>
+                <xs:element name="source" type="SourcePosition"/>
+                <xs:element name="idVerger" type="c:Identifiant" minOccurs="0"/>
+                <xs:element name="nomVerger" type="c:TexteNonVide" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!--
+      Document du service météo / capteurs (simulé, §I.8) : relevé et maturité pour une position.
+      Chargé par l'import périodique (UC23) ou transmis par le service (UC26), toujours après validation XSD.
+    -->
+    <xs:element name="donneesMeteo">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="latitude" type="c:Latitude"/>
+                <xs:element name="longitude" type="c:Longitude"/>
+                <xs:element name="idVerger" type="c:Identifiant" minOccurs="0"/>
+                <xs:element name="releveMeteo" type="ReleveMeteo"/>
+                <xs:element name="mesureMaturite" type="MesureMaturite" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

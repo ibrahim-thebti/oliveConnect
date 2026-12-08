@@ -73,21 +73,21 @@ The planned system will involve the following actors:
 | Administrator | Manage accounts, permissions, and system settings |
 | External Systems | Exchange weather, maturity, and oil mill information |
 
-## 5. Planned Technologies
+## 5. Technologies
 
-The technologies have not yet been finalized.
+The technology choices were made during the design phase (EA model, steps 3.1 and 3.2):
 
-Possible technologies mentioned in the project specification include:
+| Layer | Technology |
+|---|---|
+| Frontend (web app and intranet app) | **React 19**, built by **Vite** into HTML5 / CSS3 / JavaScript |
+| Backend (REST services exchanging XML) | **Java 21**, **Jakarta EE 10** (Jakarta REST, CDI) on **Open Liberty** |
+| XML binding | **JAXB** (classes generated from the XSD files by `xjc`) |
+| XML validation | **XSD**, validated with `javax.xml.validation` |
+| Database | **BaseX 13** (native XML database, XQuery, REST API) |
+| Build | Maven (backend), npm (frontend) |
+| UML modeling | Enterprise Architect (`docs/ea/OliveConnect.eapx`) |
 
-- **Frontend:** HTML5, CSS3, JavaScript
-- **Backend:** Java, Python, or C#
-- **Data Exchange:** XML
-- **Data Validation:** XSD
-- **XML Processing:** JAXB, DOM, SAX, StAX, or Python XML libraries
-- **Database:** To be determined
-- **UML Modeling:** Enterprise Architect
-
-The final technology choices will be made during the design phase.
+See [docs/architecture.md](docs/architecture.md) for the mapping between the repository and the UML model.
 
 ## 6. Project Methodology
 
@@ -128,16 +128,44 @@ OliveConnect/
 
 This is a proposed structure and will be adjusted as development progresses.
 
-## 8. Current Project Status
+## 8. Getting Started
 
-At this initial stage:
+Prerequisites: JDK 21, Node.js 22.12 or later (required by Vite 8), BaseX 13.
 
-- Project requirements have been provided.
-- The general system objectives have been identified.
-- Potential actors and functionalities have been listed.
-- Technology choices are still under consideration.
-- UML modeling has not yet started.
-- No application or XML functionality has been implemented.
+1. **Database:** follow [database/README.md](database/README.md). It covers setting the BaseX admin password, running `basex initialiser.bxs` and starting `basexhttp`.
+2. **Frontend build** (the backend war serves `frontend/dist`, so build it first):
+   ```powershell
+   cd frontend
+   npm install
+   npm run build
+   ```
+3. **Backend** (http://localhost:9081, API under `/api`):
+   ```powershell
+   $env:OLIVECONNECT_BASEX_MOT_DE_PASSE = "<BaseX admin password>"
+   cd backend
+   .\mvnw install -DskipTests
+   cd olivecollect-api
+   ..\mvnw liberty:run
+   ```
+   Ports 9081 / 9444 avoid 9080, which some laptop audio services (Nahimic) already use.
+4. **Simulated external systems** (weather service / sensors and press system, http://localhost:9090). Start them in a separate terminal; the status page lets you switch to an invalid weather document or a press outage:
+   ```powershell
+   java -jar backend\olivecollect-simulateurs\target\olivecollect-simulateurs.jar
+   ```
+   The backend reads them through `OLIVECONNECT_METEO_URL` and `OLIVECONNECT_PRESSOIR_URL` (defaults `http://localhost:9090/meteo` and `/pressoir`). They push documents back with the shared key `OLIVECONNECT_CLE_SYSTEMES`. Set `OLIVECONNECT_IMPORT_PERIODIQUE=false` to turn off the periodic import.
+5. **Frontend in development** (http://localhost:5173 with hot reload, `/api` is proxied to the backend):
+   ```powershell
+   cd frontend
+   npm run dev
+   ```
+6. **Applications:** web application at http://localhost:9081/, intranet at http://localhost:9081/intranet/ (local network only). Demo accounts, one per profile, are listed in [database/README.md](database/README.md).
+7. **Tests:** see [tests/README.md](tests/README.md).
+
+## Current Project Status
+
+- Requirements, analysis and design are modeled in Enterprise Architect.
+- Increment 1, the technical foundation, is done. It covers every layer, from the React login screen through the REST service and XSD validation to the BaseX database, with UC24 "S'authentifier".
+- Increment 2 implements every use case: screens E01 to E25 for the six profiles, and the intranet data-entry application. The flows were checked end to end: declaration, validation, planning, resource assignment, field progress, press reception, dashboard, alerts, accounts, settings and XML exchanges, including an invalid document and a press outage. Implementation decisions and hypotheses are listed in [docs/architecture.md](docs/architecture.md).
 
 ## 9. Future Goals
 

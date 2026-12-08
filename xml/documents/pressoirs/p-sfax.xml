@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pressoir xmlns="http://oliveconnect.tn/pressoirs">
+    <id>p-sfax</id>
+    <nom>Huilerie de Sfax</nom>
+    <localisation>Route de Tunis km 5, Sfax</localisation>
+    <capaciteTraitement>
+        <date>2026-10-15</date>
+        <capacite>20000</capacite>
+    </capaciteTraitement>
+</pressoir>

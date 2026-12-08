@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verger xmlns="http://oliveconnect.tn/vergers">
+    <id>v-sidimansour</id>
+    <idAgriculteur>u-agri02</idAgriculteur>
+    <nom>Verger Sidi Mansour</nom>
+    <superficie>6.0</superficie>
+    <latitude>34.8102</latitude>
+    <longitude>10.7409</longitude>
+    <variete>CHETOUI</variete>
+    <niveauMaturite>82</niveauMaturite>
+    <mesureMaturite>
+        <dateHeure>2026-12-01T09:00:00+01:00</dateHeure>
+        <niveau>82</niveau>
+        <source>CAPTEUR</source>
+    </mesureMaturite>
+</verger>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Compte de démonstration (environnement de développement) -->
+<utilisateur xmlns="http://oliveconnect.tn/comptes">
+    <id>u-chef</id>
+    <nom>Ben Salah</nom>
+    <prenom>Karim</prenom>
+    <telephone>+21620000004</telephone>
+    <email>chef@oliveconnect.tn</email>
+    <login>chef</login>
+    <profil>CHEF_EQUIPE</profil>
+    <actif>true</actif>
+    <motDePasseHache>pbkdf2-sha256$600000$lV/k727IMb4SkxJmUZretQ==$ZyV4vDS4guLQEgeEb7TRoTn2Qta/YYRoOvSqRfn4WrA=</motDePasseHache>
+</utilisateur>
