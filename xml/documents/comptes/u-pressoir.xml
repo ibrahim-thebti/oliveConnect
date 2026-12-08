@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Compte de démonstration (environnement de développement) -->
+<utilisateur xmlns="http://oliveconnect.tn/comptes">
+    <id>u-pressoir</id>
+    <nom>Mejri</nom>
+    <prenom>Hatem</prenom>
+    <telephone>+21620000006</telephone>
+    <email>pressoir@oliveconnect.tn</email>
+    <login>pressoir</login>
+    <profil>RESPONSABLE_PRESSOIR</profil>
+    <actif>true</actif>
+    <motDePasseHache>pbkdf2-sha256$600000$w9FiKUGKEjJyFmQPHIDQUA==$m5vFSQiuTFtV7t8rkYANmYtCbkM3u2tbDVydSJvmqTI=</motDePasseHache>
+</utilisateur>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Serveur d'applications Java (Jakarta EE) du diagramme de déploiement (3.1) -->
+<server description="OliveConnect">
+
+    <featureManager>
+        <feature>restfulWS-3.1</feature>
+        <feature>xmlBinding-4.0</feature>
+        <feature>cdi-4.0</feature>
+        <feature>servlet-6.0</feature>
+        <feature>transportSecurity-1.0</feature>
+    </featureManager>
+
+    <variable name="http.port" defaultValue="9081"/>
+    <variable name="https.port" defaultValue="9444"/>
+    <!-- Magasin de clés généré par Liberty (certificat auto-signé de développement).
+         Hors développement : variable d'environnement keystore_password et un vrai certificat. -->
+    <variable name="keystore.password" defaultValue="oliveconnect-dev"/>
+
+    <httpEndpoint id="defaultHttpEndpoint" host="*"
+                  httpPort="${http.port}" httpsPort="${https.port}"/>
+
+    <keyStore id="defaultKeyStore" password="${keystore.password}"/>
+
+    <!-- ENF5 : cookie de session inaccessible au JavaScript et non envoyé par un autre site -->
+    <httpSession cookieHttpOnly="true" cookieSameSite="Strict" invalidationTimeout="30m"/>
+
+    <webApplication location="olivecollect-api.war" contextRoot="/"/>
+</server>

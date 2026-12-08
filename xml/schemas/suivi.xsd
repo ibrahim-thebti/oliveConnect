@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - paquetage « Suivi des performances ».
+  Espace de noms : http://oliveconnect.tn/suivi
+  UC13 / E15 : indicateurs de la campagne ; rapport XML exportable (bilan de campagne, UC23 A1).
+  RG13.1 [H] rendement = quantité réceptionnée / superficie (kg/ha) ;
+  RG13.2 [H] taux de remplissage = poids réceptionné / capacité de la benne ;
+  RG13.3 [H] délais : déclaration -> collecte, collecte -> réception (jours).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/suivi"
+           xmlns="http://oliveconnect.tn/suivi"
+           xmlns:c="http://oliveconnect.tn/commun"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+
+    <xs:element name="tableauBord">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="campagne" type="xs:int" minOccurs="0"/>
+                <xs:element name="debut" type="xs:date" minOccurs="0"/>
+                <xs:element name="fin" type="xs:date" minOccurs="0"/>
+                <xs:element name="quantiteRecoltee" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="quantiteReceptionnee" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="rendementMoyen" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="delaiDeclarationCollecte" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="delaiCollecteReception" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="tauxRemplissageMoyen" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="parVerger" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="idVerger" type="c:Identifiant"/>
+                            <xs:element name="nomVerger" type="c:TexteNonVide"/>
+                            <xs:element name="superficie" type="c:QuantitePositive"/>
+                            <xs:element name="quantiteRecoltee" type="c:QuantitePositiveOuNulle"/>
+                            <xs:element name="quantiteReceptionnee" type="c:QuantitePositiveOuNulle"/>
+                            <xs:element name="rendement" type="c:QuantitePositiveOuNulle"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="parTournee" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="idTournee" type="c:Identifiant"/>
+                            <xs:element name="date" type="xs:date"/>
+                            <xs:element name="quantiteRecoltee" type="c:QuantitePositiveOuNulle"/>
+                            <xs:element name="quantiteReceptionnee" type="c:QuantitePositiveOuNulle"/>
+                            <xs:element name="tauxRemplissage" type="c:QuantitePositiveOuNulle"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="parJour" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="date" type="xs:date"/>
+                            <xs:element name="quantiteReceptionnee" type="c:QuantitePositiveOuNulle"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

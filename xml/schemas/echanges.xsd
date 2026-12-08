@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - paquetage « Échanges XML » (classes de l'étape 2.3).
+  Espace de noms : http://oliveconnect.tn/echanges
+  DocumentXML (journal des échanges) ; documents des cas UC23 (E25) et UC26 ; référentiels importés / exportés.
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/echanges"
+           xmlns="http://oliveconnect.tn/echanges"
+           xmlns:c="http://oliveconnect.tn/commun"
+           xmlns:v="http://oliveconnect.tn/vergers"
+           xmlns:r="http://oliveconnect.tn/ressources"
+           xmlns:p="http://oliveconnect.tn/pressoirs"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/vergers" schemaLocation="vergers.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/ressources" schemaLocation="ressources.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/pressoirs" schemaLocation="pressoirs.xsd"/>
+
+    <!-- Sens d'un échange : importé, exporté, produit par le système (UC07, UC19, UC20), reçu d'un système externe (UC26) -->
+    <xs:simpleType name="Sens">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="IMPORT"/>
+            <xs:enumeration value="EXPORT"/>
+            <xs:enumeration value="PRODUIT"/>
+            <xs:enumeration value="RECU"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Classe DocumentXML (2.3) : collection « documents ». rapportErreurs : une ligne par erreur (ligne, message) -->
+    <xs:complexType name="DocumentXML">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="typeDocument" type="c:TexteNonVide"/>
+            <xs:element name="source" type="c:TexteNonVide"/>
+            <xs:element name="sens" type="Sens"/>
+            <xs:element name="dateHeure" type="xs:dateTime"/>
+            <xs:element name="valide" type="xs:boolean"/>
+            <xs:element name="erreur" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+            <!-- [D] Contenu conservé pour consultation (rapport d'erreurs, export à télécharger) -->
+            <xs:element name="contenu" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="documentXML" type="DocumentXML"/>
+
+    <!-- UC23 / E25 : journal des échanges ; rapport d'import -->
+    <xs:element name="journal">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="message" type="c:TexteNonVide" minOccurs="0"/>
+                <xs:element ref="documentXML" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!--
+      Référentiels (RG23.2 : vergers, parcelles, variétés, ressources, pressoirs) importés ou exportés en XML.
+      Les variétés sont dans les paramètres (UC22) ; les parcelles sont composées dans les vergers.
+    -->
+    <xs:element name="referentiels">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="variete" type="c:Reference" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element ref="v:verger" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element ref="p:pressoir" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:group ref="r:UneRessource" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

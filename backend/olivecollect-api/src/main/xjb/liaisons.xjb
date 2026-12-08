@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Liaisons JAXB globales : xs:date -> java.time.LocalDate, xs:dateTime -> java.time.LocalDateTime
+  (heure locale de la coopérative). Les adaptateurs sont dans olivecollect-xml (paquetage Échanges XML).
+-->
+<jaxb:bindings xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
+               xmlns:xjc="http://java.sun.com/xml/ns/jaxb/xjc"
+               xmlns:xs="http://www.w3.org/2001/XMLSchema"
+               jaxb:extensionBindingPrefixes="xjc"
+               version="3.0">
+    <jaxb:globalBindings>
+        <xjc:javaType name="java.time.LocalDate" xmlType="xs:date"
+                      adapter="tn.oliveconnect.xml.AdaptateurDate"/>
+        <xjc:javaType name="java.time.LocalDateTime" xmlType="xs:dateTime"
+                      adapter="tn.oliveconnect.xml.AdaptateurDateHeure"/>
+    </jaxb:globalBindings>
+</jaxb:bindings>

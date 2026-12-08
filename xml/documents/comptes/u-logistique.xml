@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Compte de démonstration (environnement de développement) -->
+<utilisateur xmlns="http://oliveconnect.tn/comptes">
+    <id>u-logistique</id>
+    <nom>Jlassi</nom>
+    <prenom>Amira</prenom>
+    <telephone>+21620000005</telephone>
+    <email>logistique@oliveconnect.tn</email>
+    <login>logistique</login>
+    <profil>RESPONSABLE_LOGISTIQUE</profil>
+    <actif>true</actif>
+    <motDePasseHache>pbkdf2-sha256$600000$EhqP7BwgIEwZg0rWQP5gHg==$Zecg52gVhQwWlNV5M7pVPnKAjAt7QvjBZMaYXlxyvtE=</motDePasseHache>
+</utilisateur>

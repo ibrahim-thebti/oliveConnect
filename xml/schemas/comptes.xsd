@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - paquetage « Gestion des comptes » (classes de l'étape 2.3).
+  Espace de noms : http://oliveconnect.tn/comptes
+  Utilisateur, Agriculteur (généralisation), DemandeInscription, Profil, StatutInscription ;
+  documents des cas UC03 (E03), UC21 (E23) et UC24 (E04).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/comptes"
+           xmlns="http://oliveconnect.tn/comptes"
+           xmlns:c="http://oliveconnect.tn/commun"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+
+    <!-- Énumération Profil (2.3) -->
+    <xs:simpleType name="Profil">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="AGRICULTEUR"/>
+            <xs:enumeration value="RESPONSABLE_COLLECTE"/>
+            <xs:enumeration value="CHEF_EQUIPE"/>
+            <xs:enumeration value="RESPONSABLE_LOGISTIQUE"/>
+            <xs:enumeration value="RESPONSABLE_PRESSOIR"/>
+            <xs:enumeration value="ADMINISTRATEUR"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Énumération StatutInscription (2.3) -->
+    <xs:simpleType name="StatutInscription">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="EN_ATTENTE"/>
+            <xs:enumeration value="ACCEPTEE"/>
+            <xs:enumeration value="REFUSEE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!--
+      Classe Utilisateur (2.3) : document persisté dans la collection « utilisateurs ».
+      [D] prénom, téléphone et e-mail sont facultatifs pour un compte employé : UC21 A2 ne saisit que
+      l'identifiant, le nom et le profil. Ils sont obligatoires pour un Agriculteur (issus de sa demande, RG03.1).
+    -->
+    <xs:complexType name="Utilisateur">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="nom" type="c:TexteNonVide"/>
+            <xs:element name="prenom" type="c:TexteNonVide" minOccurs="0"/>
+            <xs:element name="telephone" type="c:Telephone" minOccurs="0"/>
+            <xs:element name="email" type="c:Email" minOccurs="0"/>
+            <xs:element name="login" type="c:Identifiant"/>
+            <xs:element name="profil" type="Profil"/>
+            <xs:element name="actif" type="xs:boolean"/>
+            <xs:element name="motDePasseHache" type="c:TexteNonVide"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Classe Agriculteur (2.3) : spécialisation d'Utilisateur -->
+    <xs:complexType name="Agriculteur">
+        <xs:complexContent>
+            <xs:extension base="Utilisateur">
+                <xs:sequence>
+                    <xs:element name="localite" type="c:TexteNonVide"/>
+                </xs:sequence>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:element name="utilisateur" type="Utilisateur"/>
+    <xs:element name="agriculteur" type="Agriculteur"/>
+
+    <!-- Classe DemandeInscription (2.3) : collection « inscriptions » -->
+    <xs:complexType name="DemandeInscription">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="nom" type="c:TexteNonVide"/>
+            <xs:element name="prenom" type="c:TexteNonVide"/>
+            <xs:element name="telephone" type="c:Telephone"/>
+            <xs:element name="email" type="c:Email"/>
+            <xs:element name="localite" type="c:TexteNonVide"/>
+            <xs:element name="dateDemande" type="xs:dateTime"/>
+            <xs:element name="statut" type="StatutInscription"/>
+            <xs:element name="motifRefus" type="c:TexteLong" minOccurs="0"/>
+            <!-- Association « donne lieu à » (2.3) : le compte Agriculteur créé à l'acceptation -->
+            <xs:element name="idCompte" type="c:Identifiant" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="demandeInscription" type="DemandeInscription"/>
+
+    <!-- UC03 / E03 : formulaire d'inscription, tous les champs obligatoires (RG03.1) -->
+    <xs:element name="nouvelleInscription">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="nom" type="c:TexteNonVide"/>
+                <xs:element name="prenom" type="c:TexteNonVide"/>
+                <xs:element name="telephone" type="c:Telephone"/>
+                <xs:element name="email" type="c:Email"/>
+                <xs:element name="localite" type="c:TexteNonVide"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Compte vu par l'Administrateur ou par un écran : Utilisateur sans son mot de passe haché -->
+    <xs:complexType name="CompteConnecte">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="nom" type="c:TexteNonVide"/>
+            <xs:element name="prenom" type="c:TexteNonVide" minOccurs="0"/>
+            <xs:element name="login" type="c:Identifiant"/>
+            <xs:element name="profil" type="Profil"/>
+            <xs:element name="actif" type="xs:boolean" minOccurs="0"/>
+            <xs:element name="telephone" type="c:Telephone" minOccurs="0"/>
+            <xs:element name="email" type="c:Email" minOccurs="0"/>
+            <xs:element name="localite" type="c:TexteNonVide" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- UC21 / E23 : comptes et demandes d'inscription en attente -->
+    <xs:element name="comptes">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="compte" type="CompteConnecte" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="demandeInscription" type="DemandeInscription" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC21 A2 : creerCompte(identifiant, nom, profil) -->
+    <xs:element name="nouveauCompte">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="identifiant" type="c:Identifiant"/>
+                <xs:element name="nom" type="c:TexteNonVide"/>
+                <xs:element name="prenom" type="c:TexteNonVide" minOccurs="0"/>
+                <xs:element name="profil" type="Profil"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!--
+      UC21 : compte créé (acceptation d'une demande ou compte employé).
+      [D] Le système génère un mot de passe provisoire, affiché une seule fois à l'Administrateur, qui le
+      communique au titulaire ; il n'est jamais stocké en clair.
+    -->
+    <xs:element name="compteCree">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="message" type="c:TexteNonVide"/>
+                <xs:element name="compte" type="CompteConnecte"/>
+                <xs:element name="motDePasseProvisoire" type="c:TexteNonVide"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC21 A3 : modifier le profil d'un compte -->
+    <xs:element name="changementProfil">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="profil" type="Profil"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC24 / E04 : attributs d'EcranConnexion (identifiant, motDePasse), deux champs obligatoires -->
+    <xs:element name="demandeConnexion">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="identifiant" type="c:TexteNonVide"/>
+                <xs:element name="motDePasse" type="c:TexteNonVide"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC24 : session(profil) renvoyée par GestionnaireComptes.authentifier -->
+    <xs:element name="session">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="compte" type="CompteConnecte"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

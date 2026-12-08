@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - paquetage « Gestion des collectes » (classes de l'étape 2.3).
+  Espace de noms : http://oliveconnect.tn/collectes
+  CampagneRecolte, Recolte, Tournee, Affectation (composition), Reception, StatutRecolte, StatutDemande, StatutTournee ;
+  documents des cas UC01 (carte), UC05/UC27/UC28 (E07), UC06 (E08), UC08 (E10), UC10 (E12), UC11 (E13),
+  UC14 (E16) et UC19 (E21).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/collectes"
+           xmlns="http://oliveconnect.tn/collectes"
+           xmlns:c="http://oliveconnect.tn/commun"
+           xmlns:v="http://oliveconnect.tn/vergers"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/vergers" schemaLocation="vergers.xsd"/>
+
+    <!-- Énumérations (2.3) -->
+    <xs:simpleType name="StatutRecolte">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="PLANIFIEE"/>
+            <xs:enumeration value="URGENTE"/>
+            <xs:enumeration value="EN_COURS"/>
+            <xs:enumeration value="TERMINEE"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="StatutDemande">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="EN_ATTENTE_VALIDATION"/>
+            <xs:enumeration value="VALIDEE"/>
+            <xs:enumeration value="REFUSEE"/>
+            <xs:enumeration value="ANNULEE"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="StatutTournee">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="PLANIFIEE"/>
+            <xs:enumeration value="EN_COURS"/>
+            <xs:enumeration value="TERMINEE"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <!-- Type choisi à la déclaration (UC27 planifiée, UC28 urgente) -->
+    <xs:simpleType name="TypeDeclaration">
+        <xs:restriction base="StatutRecolte">
+            <xs:enumeration value="PLANIFIEE"/>
+            <xs:enumeration value="URGENTE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Classe CampagneRecolte (2.3) : collection « campagnes » -->
+    <xs:complexType name="CampagneRecolte">
+        <xs:sequence>
+            <xs:element name="annee" type="xs:int"/>
+            <xs:element name="dateDebut" type="xs:date"/>
+            <xs:element name="dateFin" type="xs:date" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="campagneRecolte" type="CampagneRecolte"/>
+
+    <!--
+      Classe Recolte (2.3) : collection « recoltes ». Associations « concerne » Verger, « déclare » Agriculteur,
+      « appartient à » CampagneRecolte ; idTournee : la tournée qui la collecte (Affectation « collecte »).
+    -->
+    <xs:complexType name="Recolte">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="idVerger" type="c:Identifiant"/>
+            <xs:element name="nomVerger" type="c:TexteNonVide"/>
+            <xs:element name="idAgriculteur" type="c:Identifiant"/>
+            <xs:element name="nomAgriculteur" type="c:TexteNonVide" minOccurs="0"/>
+            <xs:element name="campagne" type="xs:int"/>
+            <xs:element name="dateDeclaration" type="xs:dateTime"/>
+            <xs:element name="dateSouhaitee" type="xs:date"/>
+            <xs:element name="quantiteEstimee" type="c:QuantitePositive"/>
+            <xs:element name="type" type="TypeDeclaration"/>
+            <xs:element name="statut" type="StatutRecolte"/>
+            <xs:element name="statutDemande" type="StatutDemande"/>
+            <xs:element name="motifUrgence" type="c:TexteLong" minOccurs="0"/>
+            <xs:element name="niveauMaturiteConstate" type="c:NiveauMaturite" minOccurs="0"/>
+            <xs:element name="motifRefus" type="c:TexteLong" minOccurs="0"/>
+            <xs:element name="idTournee" type="c:Identifiant" minOccurs="0"/>
+            <xs:element name="quantiteRecoltee" type="c:QuantitePositiveOuNulle" minOccurs="0"/>
+            <xs:element name="evenement" type="c:Evenement" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="recolte" type="Recolte"/>
+    <xs:element name="recoltes">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="recolte" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC05 / E07 : saisirDeclaration(verger, type, dateSouhaitee, quantiteEstimee) + saisirMotifUrgence(motif, niveau) -->
+    <xs:element name="declarationRecolte">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="idVerger" type="c:Identifiant"/>
+                <xs:element name="type" type="TypeDeclaration"/>
+                <xs:element name="dateSouhaitee" type="xs:date"/>
+                <xs:element name="quantiteEstimee" type="c:QuantitePositive"/>
+                <xs:element name="motifUrgence" type="xs:string" minOccurs="0"/>
+                <xs:element name="niveauMaturite" type="c:NiveauMaturite" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC10 / E12 : détail d'une demande, avec la maturité et la météo du verger -->
+    <xs:element name="detailDemande">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="recolte"/>
+                <xs:element name="superficie" type="c:QuantitePositive" minOccurs="0"/>
+                <xs:element name="niveauMaturite" type="c:NiveauMaturite" minOccurs="0"/>
+                <xs:element name="releveMeteo" type="v:ReleveMeteo" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC06 / E08 : nouvelle date souhaitée ou quantité -->
+    <xs:element name="modificationCollecte">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="dateSouhaitee" type="xs:date" minOccurs="0"/>
+                <xs:element name="quantiteEstimee" type="c:QuantitePositive" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Classe Affectation (2.3) : composée dans Tournee ; « collecte » une Recolte ; « chargée dans » une Benne -->
+    <xs:complexType name="Affectation">
+        <xs:sequence>
+            <xs:element name="idRecolte" type="c:Identifiant"/>
+            <xs:element name="idVerger" type="c:Identifiant"/>
+            <xs:element name="nomVerger" type="c:TexteNonVide"/>
+            <xs:element name="idAgriculteur" type="c:Identifiant"/>
+            <xs:element name="quantiteEstimee" type="c:QuantitePositive"/>
+            <xs:element name="quantiteRecoltee" type="c:QuantitePositiveOuNulle" minOccurs="0"/>
+            <xs:element name="statutVerger" type="StatutRecolte"/>
+            <xs:element name="idBenne" type="c:Identifiant" minOccurs="0"/>
+            <xs:element name="annulee" type="xs:boolean" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!--
+      Classe Tournee (2.3) : collection « tournees ». « pilotée par » le chef d'équipe, « livre à » un Pressoir,
+      « mobilise » des Ressources (codes). /quantiteEstimee dérivée (somme des affectations).
+    -->
+    <xs:complexType name="Tournee">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="date" type="xs:date"/>
+            <xs:element name="statut" type="StatutTournee"/>
+            <xs:element name="avancement" type="c:NiveauMaturite"/>
+            <xs:element name="idChef" type="c:Identifiant"/>
+            <xs:element name="nomChef" type="c:TexteNonVide"/>
+            <xs:element name="idPressoir" type="c:Identifiant"/>
+            <xs:element name="nomPressoir" type="c:TexteNonVide"/>
+            <xs:element name="quantiteEstimee" type="c:QuantitePositiveOuNulle"/>
+            <xs:element name="affectation" type="Affectation" maxOccurs="unbounded"/>
+            <xs:element name="ressource" type="c:Identifiant" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="affectationsValidees" type="xs:boolean"/>
+            <xs:element name="incident" type="c:Evenement" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="evenement" type="c:Evenement" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="tournee" type="Tournee"/>
+    <xs:element name="tournees">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="tournee" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC11 / E13 : choisirDate, ajouterVerger (idDemande)*, designerChefEtPressoir -->
+    <xs:element name="planificationTournee">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="date" type="xs:date"/>
+                <xs:element name="idDemande" type="c:Identifiant" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="idChef" type="c:Identifiant" minOccurs="0"/>
+                <xs:element name="idPressoir" type="c:Identifiant" minOccurs="0"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC11 : preparerPlanification -> demandes validées et capacités ; chefs d'équipe désignables -->
+    <xs:complexType name="CapaciteDisponible">
+        <xs:sequence>
+            <xs:element name="idPressoir" type="c:Identifiant"/>
+            <xs:element name="nom" type="c:TexteNonVide"/>
+            <xs:element name="capacite" type="xs:decimal"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:complexType name="Personne">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="nom" type="c:TexteNonVide"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="preparationPlanification">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="recolte" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="pressoir" type="CapaciteDisponible" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="chef" type="Personne" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC11 : evaluer(date, demandes) -> bilan (quantité estimée, capacité, ressources disponibles) -->
+    <xs:element name="bilanTournee">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="quantiteEstimee" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="capacitePressoir" type="xs:decimal" minOccurs="0"/>
+                <xs:element name="capaciteSuffisante" type="xs:boolean"/>
+                <xs:element name="ouvriers" type="xs:int"/>
+                <xs:element name="tracteurs" type="xs:int"/>
+                <xs:element name="bennes" type="xs:int"/>
+                <xs:element name="capaciteBennes" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="ressourcesSuffisantes" type="xs:boolean"/>
+                <xs:element name="message" type="c:TexteNonVide" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC06 / E08 : collectes prévues de l'agriculteur -->
+    <xs:element name="collectesPrevues">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="collecte" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element ref="recolte"/>
+                            <xs:element name="dateTournee" type="xs:date" minOccurs="0"/>
+                            <xs:element name="statutTournee" type="StatutTournee" minOccurs="0"/>
+                            <xs:element name="avancement" type="c:NiveauMaturite" minOccurs="0"/>
+                            <xs:element name="chef" type="c:TexteNonVide" minOccurs="0"/>
+                            <xs:element name="pressoir" type="c:TexteNonVide" minOccurs="0"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC14 / E16 : quantité récoltée, benne utilisée et statut du verger -->
+    <xs:element name="saisieAvancement">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="idRecolte" type="c:Identifiant"/>
+                <xs:element name="quantiteRecoltee" type="c:QuantitePositiveOuNulle"/>
+                <xs:element name="idBenne" type="c:Identifiant"/>
+                <xs:element name="statutVerger" type="StatutRecolte"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Classe Reception (2.3) : collection « receptions » ; /tauxRemplissage = poids / capacité de la benne -->
+    <xs:complexType name="Reception">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="idTournee" type="c:Identifiant"/>
+            <xs:element name="idBenne" type="c:Identifiant"/>
+            <xs:element name="idPressoir" type="c:Identifiant"/>
+            <xs:element name="dateHeure" type="xs:dateTime"/>
+            <xs:element name="poids" type="c:QuantitePositive"/>
+            <xs:element name="classeQualite" type="c:Identifiant"/>
+            <xs:element name="tauxRemplissage" type="xs:decimal"/>
+            <xs:element name="bordereauTransmis" type="xs:boolean"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="reception" type="Reception"/>
+    <xs:element name="receptions">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="reception" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC19 / E21 : saisie d'une réception -->
+    <xs:element name="saisieReception">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="idTournee" type="c:Identifiant"/>
+                <xs:element name="idBenne" type="c:Identifiant"/>
+                <xs:element name="poids" type="c:QuantitePositive"/>
+                <xs:element name="classeQualite" type="c:Identifiant"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC19 / E21 : bennes attendues (tournée, benne, verger) -->
+    <xs:element name="bennesAttendues">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="benneAttendue" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="idTournee" type="c:Identifiant"/>
+                            <xs:element name="dateTournee" type="xs:date"/>
+                            <xs:element name="idPressoir" type="c:Identifiant"/>
+                            <xs:element name="nomPressoir" type="c:TexteNonVide"/>
+                            <xs:element name="idBenne" type="c:Identifiant"/>
+                            <xs:element name="capacite" type="c:QuantitePositive"/>
+                            <xs:element name="verger" type="c:TexteNonVide" maxOccurs="unbounded"/>
+                            <xs:element name="quantiteRecoltee" type="c:QuantitePositiveOuNulle"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!--
+      UC01 / E02 : vergers de la carte. RG01.1 données publiques seulement (position, variété, maturité, statut).
+      [D] Défini ici et non dans vergers.xsd : la vue combine Verger et Recolte, et « Gestion des collectes »
+      dépend déjà de « Gestion des vergers » (2.4).
+    -->
+    <xs:element name="carteVergers">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="vergerCarte" minOccurs="0" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:sequence>
+                            <xs:element name="id" type="c:Identifiant"/>
+                            <xs:element name="nom" type="c:TexteNonVide"/>
+                            <xs:element name="latitude" type="c:Latitude"/>
+                            <xs:element name="longitude" type="c:Longitude"/>
+                            <xs:element name="variete" type="c:Identifiant" maxOccurs="unbounded"/>
+                            <xs:element name="niveauMaturite" type="c:NiveauMaturite" minOccurs="0"/>
+                            <xs:element name="statutRecolte" type="StatutRecolte" minOccurs="0"/>
+                            <!-- A1 : vergers de l'agriculteur connecté mis en évidence -->
+                            <xs:element name="mien" type="xs:boolean"/>
+                            <!-- A1 : vue étendue du Responsable de collecte -->
+                            <xs:element name="demandesEnCours" type="xs:int" minOccurs="0"/>
+                            <xs:element name="alertesEnCours" type="xs:int" minOccurs="0"/>
+                        </xs:sequence>
+                    </xs:complexType>
+                </xs:element>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

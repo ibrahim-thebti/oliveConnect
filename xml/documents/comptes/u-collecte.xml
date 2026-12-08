@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Compte de démonstration (environnement de développement) -->
+<utilisateur xmlns="http://oliveconnect.tn/comptes">
+    <id>u-collecte</id>
+    <nom>Karray</nom>
+    <prenom>Sonia</prenom>
+    <telephone>+21620000003</telephone>
+    <email>collecte@oliveconnect.tn</email>
+    <login>collecte</login>
+    <profil>RESPONSABLE_COLLECTE</profil>
+    <actif>true</actif>
+    <motDePasseHache>pbkdf2-sha256$600000$Vu47b+JnEU/95tCJX9HmjQ==$+e/vrljYJEvnlAbVjBtKyxTI70sdnryJY+Hua+8LnlY=</motDePasseHache>
+</utilisateur>

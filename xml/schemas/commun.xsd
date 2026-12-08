@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - types communs à tous les documents XML, réponses génériques des services REST
+  et paramètres du système (UC22, écran E24).
+  Espace de noms : http://oliveconnect.tn/commun
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/commun"
+           xmlns="http://oliveconnect.tn/commun"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <!-- Identifiant technique d'un objet (nom de son document dans la base) -->
+    <xs:simpleType name="Identifiant">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[A-Za-z0-9_\-\.]{1,40}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Texte obligatoire (champ « obligatoire » des maquettes 1.4) -->
+    <xs:simpleType name="TexteNonVide">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="200"/>
+            <xs:pattern value="[\s\S]*\S[\s\S]*"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Texte long obligatoire (description, décision, contenu d'aide) -->
+    <xs:simpleType name="TexteLong">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:maxLength value="2000"/>
+            <xs:pattern value="[\s\S]*\S[\s\S]*"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- « téléphone numérique » (E03) -->
+    <xs:simpleType name="Telephone">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="\+?[0-9]{8,15}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- « e-mail au bon format » (E03) -->
+    <xs:simpleType name="Email">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[^@\s]+@[^@\s]+\.[^@\s]+"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- RG25.1 : latitude entre -90 et 90, longitude entre -180 et 180 -->
+    <xs:simpleType name="Latitude">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="-90"/>
+            <xs:maxInclusive value="90"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <xs:simpleType name="Longitude">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="-180"/>
+            <xs:maxInclusive value="180"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Quantités (kg), superficies (ha), capacités : RG04.2, RG05.2, RG15.2, RG19.1 -->
+    <xs:simpleType name="QuantitePositive">
+        <xs:restriction base="xs:decimal">
+            <xs:minExclusive value="0"/>
+        </xs:restriction>
+    </xs:simpleType>
+    <!-- RG20.1 capacité positive ou nulle ; quantité récoltée >= 0 (E16) -->
+    <xs:simpleType name="QuantitePositiveOuNulle">
+        <xs:restriction base="xs:decimal">
+            <xs:minInclusive value="0"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- [H] Niveau de maturité exprimé en pourcentage (0 à 100) -->
+    <xs:simpleType name="NiveauMaturite">
+        <xs:restriction base="xs:int">
+            <xs:minInclusive value="0"/>
+            <xs:maxInclusive value="100"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- Ligne d'historique (changements de statut, UC08) -->
+    <xs:complexType name="Evenement">
+        <xs:sequence>
+            <xs:element name="dateHeure" type="xs:dateTime"/>
+            <xs:element name="libelle" type="TexteLong"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Couple code / libellé d'une liste de référence (UC22) -->
+    <xs:complexType name="Reference">
+        <xs:sequence>
+            <xs:element name="code" type="Identifiant"/>
+            <xs:element name="libelle" type="TexteNonVide"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Rubrique d'aide contextuelle d'un écran (§I.7, RG02.2) -->
+    <xs:complexType name="Rubrique">
+        <xs:sequence>
+            <xs:element name="ecran" type="Identifiant"/>
+            <xs:element name="titre" type="TexteNonVide"/>
+            <xs:element name="texte" type="TexteLong"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Réponse d'erreur des services REST -->
+    <xs:element name="erreur">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="message" type="TexteNonVide"/>
+                <xs:element name="detail" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Message de confirmation des maquettes (« Compte créé », « Capacité mise à jour »…) -->
+    <xs:element name="confirmation">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="message" type="TexteNonVide"/>
+                <xs:element name="id" type="Identifiant" minOccurs="0"/>
+                <xs:element name="detail" type="xs:string" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Texte saisi seul : motif de refus ou de rejet, décision, incident -->
+    <xs:element name="motif" type="TexteLong"/>
+
+    <!-- État du serveur (contrôle de déploiement) -->
+    <xs:element name="sante">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="application" type="TexteNonVide"/>
+                <xs:element name="version" type="TexteNonVide"/>
+                <xs:element name="baseDisponible" type="xs:boolean"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!--
+      UC22 / E24 : paramètres du système, document unique de la collection « parametres ».
+      [D] Les listes de référence (variétés d'olives, libellés des types d'alerte, classes de qualité), les seuils,
+      la fréquence des imports et l'aide sont regroupés dans un seul document, modifié par l'Administrateur.
+      RG22.2 [H] chaque modification est historisée.
+    -->
+    <xs:element name="parametres">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="variete" type="Reference" maxOccurs="unbounded"/>
+                <xs:element name="typeAlerte" type="Reference" minOccurs="4" maxOccurs="4"/>
+                <xs:element name="classeQualite" type="Reference" maxOccurs="unbounded"/>
+                <xs:element name="seuilMaturite" type="NiveauMaturite"/>
+                <xs:element name="frequenceImportHeures" type="xs:positiveInteger"/>
+                <xs:element name="rubrique" type="Rubrique" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="modification" type="Evenement" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Contenus publics : informations de la campagne et aide (UC02, E01) -->
+    <xs:element name="accueil">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="campagne" type="xs:int" minOccurs="0"/>
+                <xs:element name="debutCampagne" type="xs:date" minOccurs="0"/>
+                <xs:element name="nombreVergers" type="xs:int"/>
+                <xs:element name="nombreAdherents" type="xs:int"/>
+                <xs:element name="quantiteCollectee" type="QuantitePositiveOuNulle"/>
+                <xs:element name="variete" type="Reference" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="typeAlerte" type="Reference" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="classeQualite" type="Reference" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="seuilMaturite" type="NiveauMaturite"/>
+                <xs:element name="rubrique" type="Rubrique" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

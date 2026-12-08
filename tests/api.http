@@ -1,0 +1,289 @@
+### OliveConnect - essais manuels de l'API REST (extension « REST Client » de VS Code, ou IntelliJ HTTP Client)
+### Serveur : backend démarré (mvnw liberty:dev) et BaseX démarré (voir database/README.md)
+
+@api = http://localhost:9081/api
+
+### Santé : serveur et base joignables
+GET {{api}}/sante
+Accept: application/xml
+
+### UC24 - connexion réussie (agriculteur de démonstration)
+POST {{api}}/sessions
+Content-Type: application/xml
+Accept: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>agri01</identifiant>
+    <motDePasse>Agri#2026</motDePasse>
+</demandeConnexion>
+
+### UC24 - session courante (cookie de la requête précédente)
+GET {{api}}/sessions/courante
+Accept: application/xml
+
+### UC24 - mot de passe incorrect -> 401 « Identifiant ou mot de passe incorrect »
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>agri01</identifiant>
+    <motDePasse>faux</motDePasse>
+</demandeConnexion>
+
+### UC24 - compte désactivé -> 403 « Compte non actif »
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>inactif</identifiant>
+    <motDePasse>Inactif#2026</motDePasse>
+</demandeConnexion>
+
+### UC24 - champ manquant -> 400, détail de la validation XSD
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>agri01</identifiant>
+</demandeConnexion>
+
+### Déconnexion -> 204
+DELETE {{api}}/sessions/courante
+
+
+### =====================================================================================================
+### Parcours de collecte de bout en bout (incrément 2). Les requêtes s'enchaînent dans l'ordre ; recopier
+### les identifiants renvoyés (<id>) dans les variables ci-dessous. Simulateurs démarrés sur le port 9090.
+@idRecolte = r-a-recopier
+@idTournee = t-a-recopier
+@idDemandeInscription = i-a-recopier
+@sim = http://localhost:9090
+
+### Public (E01, E02) : accueil et carte filtrée
+GET {{api}}/public/accueil
+
+###
+GET {{api}}/public/carte?maturite=50&variete=CHEMLALI
+
+### Connexion « agri01 » (le cookie de session remplace le précédent)
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>agri01</identifiant>
+    <motDePasse>Agri#2026</motDePasse>
+</demandeConnexion>
+
+### UC05 - déclarer une récolte -> « Déclaration envoyée : en attente de validation » (recopier <id>)
+POST {{api}}/recoltes
+Content-Type: application/xml
+
+<declarationRecolte xmlns="http://oliveconnect.tn/collectes">
+    <idVerger>v-zitouna</idVerger>
+    <type>PLANIFIEE</type>
+    <dateSouhaitee>2026-12-10</dateSouhaitee>
+    <quantiteEstimee>1500</quantiteEstimee>
+</declarationRecolte>
+
+### Quantité négative -> 400 « Saisie invalide » (erreurs XSD en détail)
+POST {{api}}/recoltes
+Content-Type: application/xml
+
+<declarationRecolte xmlns="http://oliveconnect.tn/collectes">
+    <idVerger>v-zitouna</idVerger>
+    <type>PLANIFIEE</type>
+    <dateSouhaitee>2026-12-10</dateSouhaitee>
+    <quantiteEstimee>-3</quantiteEstimee>
+</declarationRecolte>
+
+### UC07 - signaler une alerte -> « Alerte enregistrée (statut Nouvelle) »
+POST {{api}}/alertes
+Content-Type: application/xml
+
+<signalementAlerte xmlns="http://oliveconnect.tn/alertes">
+    <idVerger>v-zitouna</idVerger>
+    <type>RAVAGEURS</type>
+    <description>Mouche de l'olive</description>
+    <latitude>34.75</latitude>
+    <longitude>10.72</longitude>
+</signalementAlerte>
+
+### Droits : un agriculteur n'accède pas aux comptes -> 403
+GET {{api}}/comptes
+
+### Connexion « collecte » (le cookie de session remplace le précédent)
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>collecte</identifiant>
+    <motDePasse>Collecte#2026</motDePasse>
+</demandeConnexion>
+
+### Demandes à valider, puis validation
+GET {{api}}/demandes
+
+###
+POST {{api}}/demandes/{{idRecolte}}/validation
+
+### UC11 - préparer, évaluer puis planifier la tournée (recopier <id>)
+GET {{api}}/tournees/preparation?date=2026-12-10
+
+###
+POST {{api}}/tournees/evaluation
+Content-Type: application/xml
+
+<planificationTournee xmlns="http://oliveconnect.tn/collectes">
+    <date>2026-12-10</date>
+    <idDemande>{{idRecolte}}</idDemande>
+    <idChef>u-chef</idChef>
+    <idPressoir>p-sfax</idPressoir>
+</planificationTournee>
+
+###
+POST {{api}}/tournees
+Content-Type: application/xml
+
+<planificationTournee xmlns="http://oliveconnect.tn/collectes">
+    <date>2026-12-10</date>
+    <idDemande>{{idRecolte}}</idDemande>
+    <idChef>u-chef</idChef>
+    <idPressoir>p-sfax</idPressoir>
+</planificationTournee>
+
+### Alertes à traiter
+GET {{api}}/alertes?aTraiter
+
+### Connexion « logistique » (le cookie de session remplace le précédent)
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>logistique</identifiant>
+    <motDePasse>Logistique#2026</motDePasse>
+</demandeConnexion>
+
+### Affecter ouvrier, tracteur et benne, puis valider (le chef d'équipe est notifié)
+POST {{api}}/ressources/affectations/{{idTournee}}/OUV-01
+
+###
+POST {{api}}/ressources/affectations/{{idTournee}}/TR-01
+
+###
+POST {{api}}/ressources/affectations/{{idTournee}}/BN-01
+
+###
+POST {{api}}/ressources/affectations/{{idTournee}}/validation
+
+###
+GET {{api}}/ressources/calendrier?semaine=2026-12-07
+
+### Connexion « chef » (le cookie de session remplace le précédent)
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>chef</identifiant>
+    <motDePasse>Chef#2026</motDePasse>
+</demandeConnexion>
+
+### Démarrer, saisir l'avancement, signaler un incident, terminer
+POST {{api}}/tournees/{{idTournee}}/demarrage
+
+###
+POST {{api}}/tournees/{{idTournee}}/avancement
+Content-Type: application/xml
+
+<saisieAvancement xmlns="http://oliveconnect.tn/collectes">
+    <idRecolte>{{idRecolte}}</idRecolte>
+    <quantiteRecoltee>1400</quantiteRecoltee>
+    <idBenne>BN-01</idBenne>
+    <statutVerger>TERMINEE</statutVerger>
+</saisieAvancement>
+
+###
+POST {{api}}/tournees/{{idTournee}}/incidents
+Content-Type: application/xml
+
+<motif xmlns="http://oliveconnect.tn/commun">Panne légère du vibreur</motif>
+
+###
+POST {{api}}/tournees/{{idTournee}}/fin
+
+### Connexion « pressoir » (le cookie de session remplace le précédent)
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>pressoir</identifiant>
+    <motDePasse>Pressoir#2026</motDePasse>
+</demandeConnexion>
+
+### UC19 - bennes attendues puis réception (bordereau XML envoyé au système du pressoir)
+GET {{api}}/pressoirs/bennes-attendues?pressoir=p-sfax
+
+### Pour démontrer l'envoi différé, passer d'abord le simulateur en panne : POST {{sim}}/mode?pressoir=panne
+POST {{api}}/pressoirs/receptions
+Content-Type: application/xml
+
+<saisieReception xmlns="http://oliveconnect.tn/collectes">
+    <idTournee>{{idTournee}}</idTournee>
+    <idBenne>BN-01</idBenne>
+    <poids>1380</poids>
+    <classeQualite>EXTRA</classeQualite>
+</saisieReception>
+
+### UC20 - capacité du pressoir
+POST {{api}}/pressoirs/capacites
+Content-Type: application/xml
+
+<capacitePressoir xmlns="http://oliveconnect.tn/pressoirs">
+    <idPressoir>p-agareb</idPressoir>
+    <date>2026-12-12</date>
+    <capacite>12000</capacite>
+</capacitePressoir>
+
+### Inscription publique (sans session) -> « Demande enregistrée : vous serez informé après validation »
+POST {{api}}/public/inscriptions
+Content-Type: application/xml
+
+<nouvelleInscription xmlns="http://oliveconnect.tn/comptes">
+    <nom>Ben Ali</nom>
+    <prenom>Sami</prenom>
+    <telephone>+21698123456</telephone>
+    <email>sami@example.org</email>
+    <localite>Mahdia</localite>
+</nouvelleInscription>
+
+### Connexion « admin » (le cookie de session remplace le précédent)
+POST {{api}}/sessions
+Content-Type: application/xml
+
+<demandeConnexion xmlns="http://oliveconnect.tn/comptes">
+    <identifiant>admin</identifiant>
+    <motDePasse>Admin#2026</motDePasse>
+</demandeConnexion>
+
+### Comptes et demandes d'inscription, acceptation (identifiant et mot de passe provisoire renvoyés)
+GET {{api}}/comptes
+
+###
+POST {{api}}/comptes/demandes/{{idDemandeInscription}}/acceptation
+
+### Tableau de bord (accessible au Responsable de collecte et à l'Administrateur)
+GET {{api}}/suivi
+
+### Simulateur météo en mode invalide : POST {{sim}}/mode?meteo=invalide, puis
+POST {{api}}/echanges/imports?source=meteo
+
+### Cycle complet : imports et retransmission des bordereaux en attente
+POST {{api}}/echanges/imports
+
+### Journal des échanges XML
+GET {{api}}/echanges
+
+### Système externe sans clé -> 401 « Système non reconnu »
+POST {{api}}/echanges/documents?source=meteo
+Content-Type: application/xml
+
+<x/>
