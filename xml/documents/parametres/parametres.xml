@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Paramètres initiaux (UC22). [H] variétés tunisiennes courantes, classes de qualité et seuil proposés pour la démonstration -->
+<parametres xmlns="http://oliveconnect.tn/commun">
+    <variete>
+        <code>CHEMLALI</code>
+        <libelle>Chemlali</libelle>
+    </variete>
+    <variete>
+        <code>CHETOUI</code>
+        <libelle>Chétoui</libelle>
+    </variete>
+    <variete>
+        <code>OUESLATI</code>
+        <libelle>Oueslati</libelle>
+    </variete>
+    <variete>
+        <code>ZALMATI</code>
+        <libelle>Zalmati</libelle>
+    </variete>
+    <typeAlerte>
+        <code>MATURITE_OPTIMALE</code>
+        <libelle>Maturité optimale</libelle>
+    </typeAlerte>
+    <typeAlerte>
+        <code>PLUIE</code>
+        <libelle>Pluie</libelle>
+    </typeAlerte>
+    <typeAlerte>
+        <code>RAVAGEURS</code>
+        <libelle>Ravageurs</libelle>
+    </typeAlerte>
+    <typeAlerte>
+        <code>AUTRE</code>
+        <libelle>Autre</libelle>
+    </typeAlerte>
+    <classeQualite>
+        <code>EXTRA</code>
+        <libelle>Extra</libelle>
+    </classeQualite>
+    <classeQualite>
+        <code>CLASSE_1</code>
+        <libelle>Classe 1</libelle>
+    </classeQualite>
+    <classeQualite>
+        <code>CLASSE_2</code>
+        <libelle>Classe 2</libelle>
+    </classeQualite>
+    <seuilMaturite>70</seuilMaturite>
+    <frequenceImportHeures>6</frequenceImportHeures>
+    <rubrique>
+        <ecran>E01</ecran>
+        <titre>Accueil</titre>
+        <texte>Présentation de la coopérative et chiffres de la campagne. Consultez la carte des vergers, demandez votre inscription ou connectez-vous.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E02</ecran>
+        <titre>Carte des vergers</titre>
+        <texte>Filtrez par maturité, variété ou statut de récolte, puis touchez un verger pour voir sa fiche. Les vergers sont colorés selon leur maturité.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E03</ecran>
+        <titre>Demande d'inscription</titre>
+        <texte>Tous les champs sont obligatoires. L'administrateur valide votre demande et vous recevez vos identifiants.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E04</ecran>
+        <titre>Connexion</titre>
+        <texte>Saisissez l'identifiant et le mot de passe reçus de la coopérative. Vous arrivez sur l'accueil de votre profil.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E05</ecran>
+        <titre>Mes vergers</titre>
+        <texte>Liste de vos vergers avec leur maturité. Un verger dont une récolte est en cours ne peut pas être supprimé.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E06</ecran>
+        <titre>Fiche verger</titre>
+        <texte>Nom, superficie (ha) et position sont obligatoires. « Utiliser ma position » propose la position GPS ; vous pouvez la corriger.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E07</ecran>
+        <titre>Déclarer une récolte</titre>
+        <texte>Choisissez le verger, le type (planifiée ou urgente), la date souhaitée et la quantité estimée. Une urgence exige un motif.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E08</ecran>
+        <titre>Ma collecte prévue</titre>
+        <texte>Modifiez la date ou la quantité, ou annulez la collecte, tant que la tournée n'a pas démarré.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E09</ecran>
+        <titre>Signaler une alerte</titre>
+        <texte>Choisissez le verger et le type d'alerte. La description est obligatoire pour « Autre ». La météo du moment est jointe.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E10</ecran>
+        <titre>Suivi</titre>
+        <texte>Avancement de vos récoltes et de vos alertes ; sélectionnez un élément pour voir son historique.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E11</ecran>
+        <titre>Notifications</titre>
+        <texte>Les notifications non lues sont en gras. « Voir l'élément concerné » ouvre la récolte, la collecte ou l'alerte.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E12</ecran>
+        <titre>Demandes à valider</titre>
+        <texte>Les demandes urgentes sont en tête. Le refus exige un motif ; l'agriculteur est notifié.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E13</ecran>
+        <titre>Planifier une tournée</titre>
+        <texte>Cochez les demandes validées, choisissez le pressoir et le chef d'équipe ; le bilan contrôle la capacité et les ressources.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E14</ecran>
+        <titre>Alertes à traiter</titre>
+        <texte>Prenez l'alerte en charge, puis marquez-la traitée avec une décision ou rejetez-la avec un motif.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E15</ecran>
+        <titre>Tableau de bord</titre>
+        <texte>Rendement (kg/ha), délais et taux de remplissage des bennes, filtrés par période, verger ou tournée. Export XML possible.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E16</ecran>
+        <titre>Suivi terrain</titre>
+        <texte>Démarrez la tournée, saisissez pour chaque verger la quantité récoltée et la benne, puis terminez la tournée.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E17</ecran>
+        <titre>Ressources</titre>
+        <texte>Ouvriers, tracteurs, bennes et matériel. Déclarer une indisponibilité signale les tournées impactées.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E18</ecran>
+        <titre>Affectations</titre>
+        <texte>Cochez les ressources disponibles à la date de la tournée. La capacité des bennes doit couvrir la quantité estimée.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E19</ecran>
+        <titre>Calendrier</titre>
+        <texte>Occupation des ressources par jour pour la semaine choisie.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E20</ecran>
+        <titre>Approvisionnements</titre>
+        <texte>Prévoyez le matériel (quantité > 0, date prévue), puis confirmez la réception pour mettre le stock à jour.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E21</ecran>
+        <titre>Réception de benne</titre>
+        <texte>Choisissez la benne attendue, saisissez le poids net et la qualité ; le bordereau XML est envoyé au système du pressoir.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E22</ecran>
+        <titre>Capacité</titre>
+        <texte>Capacité disponible (kg/jour) à une date ; elle est utilisée pour planifier les tournées.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E23</ecran>
+        <titre>Comptes et droits</titre>
+        <texte>Acceptez ou refusez les demandes d'inscription, créez les comptes des employés, désactivez un compte.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E24</ecran>
+        <titre>Paramètres</titre>
+        <texte>Listes de référence, seuil de maturité, fréquence des imports et contenus d'aide.</texte>
+    </rubrique>
+    <rubrique>
+        <ecran>E25</ecran>
+        <titre>Échanges XML</titre>
+        <texte>Journal des imports et exports ; chaque document est validé par les schémas XSD avant d'être chargé.</texte>
+    </rubrique>
+</parametres>

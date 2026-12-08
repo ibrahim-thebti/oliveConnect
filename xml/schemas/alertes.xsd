@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - paquetage « Gestion des alertes » (classes de l'étape 2.3).
+  Espace de noms : http://oliveconnect.tn/alertes
+  AlerteVerger, Notification, TypeAlerte, StatutAlerte ; documents des cas UC07 (E09), UC09 (E11), UC12 (E14).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/alertes"
+           xmlns="http://oliveconnect.tn/alertes"
+           xmlns:c="http://oliveconnect.tn/commun"
+           xmlns:v="http://oliveconnect.tn/vergers"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+    <xs:import namespace="http://oliveconnect.tn/vergers" schemaLocation="vergers.xsd"/>
+
+    <!-- RG07.1 : maturité optimale, pluie, ravageurs, autre -->
+    <xs:simpleType name="TypeAlerte">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="MATURITE_OPTIMALE"/>
+            <xs:enumeration value="PLUIE"/>
+            <xs:enumeration value="RAVAGEURS"/>
+            <xs:enumeration value="AUTRE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!-- RG12.1 : Nouvelle -> Prise en charge -> Traitée ou Rejetée -->
+    <xs:simpleType name="StatutAlerte">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="NOUVELLE"/>
+            <xs:enumeration value="PRISE_EN_CHARGE"/>
+            <xs:enumeration value="TRAITEE"/>
+            <xs:enumeration value="REJETEE"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <!--
+      Classe AlerteVerger (2.3) : collection « alertes ». RG07.2 géolocalisée et horodatée.
+      Contexte météo et maturité : associations « contexte météo » et « contexte maturité » (0..1).
+    -->
+    <xs:complexType name="AlerteVerger">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="idVerger" type="c:Identifiant"/>
+            <xs:element name="nomVerger" type="c:TexteNonVide"/>
+            <xs:element name="idAgriculteur" type="c:Identifiant"/>
+            <xs:element name="dateHeure" type="xs:dateTime"/>
+            <xs:element name="type" type="TypeAlerte"/>
+            <xs:element name="description" type="c:TexteLong" minOccurs="0"/>
+            <xs:element name="latitude" type="c:Latitude"/>
+            <xs:element name="longitude" type="c:Longitude"/>
+            <xs:element name="statut" type="StatutAlerte"/>
+            <xs:element name="contexteMeteo" type="v:ReleveMeteo" minOccurs="0"/>
+            <xs:element name="contexteMaturite" type="v:MesureMaturite" minOccurs="0"/>
+            <xs:element name="decision" type="c:TexteLong" minOccurs="0"/>
+            <xs:element name="motifRejet" type="c:TexteLong" minOccurs="0"/>
+            <xs:element name="evenement" type="c:Evenement" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="alerte" type="AlerteVerger"/>
+    <xs:element name="alertes">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="alerte" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC07 / E09 : signalerAlerte(idVerger, type, description, position) -->
+    <xs:element name="signalementAlerte">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="idVerger" type="c:Identifiant"/>
+                <xs:element name="type" type="TypeAlerte"/>
+                <xs:element name="description" type="c:TexteLong" minOccurs="0"/>
+                <xs:element name="latitude" type="c:Latitude"/>
+                <xs:element name="longitude" type="c:Longitude"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- Classe Notification (2.3) : collection « notifications » ; « est adressée à » un Utilisateur -->
+    <xs:complexType name="Notification">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant"/>
+            <xs:element name="idDestinataire" type="c:Identifiant"/>
+            <xs:element name="dateHeure" type="xs:dateTime"/>
+            <xs:element name="objet" type="c:TexteNonVide"/>
+            <xs:element name="message" type="c:TexteLong"/>
+            <xs:element name="lue" type="xs:boolean"/>
+            <!-- [D] Écran de l'élément concerné (« Voir l'élément concerné », E11) -->
+            <xs:element name="lien" type="xs:string" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="notification" type="Notification"/>
+    <xs:element name="notifications">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="notification" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

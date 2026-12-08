@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  OliveConnect - paquetage « Gestion des pressoirs » (classes de l'étape 2.3).
+  Espace de noms : http://oliveconnect.tn/pressoirs
+  Pressoir, CapaciteTraitement (composition) ; documents des cas UC19 (bordereau) et UC20 (E22),
+  et documents échangés avec le système du pressoir (simulé, §I.8, Partie 3 §2.5).
+  [D] Les classes de qualité (ClasseQualite) sont une liste de référence des paramètres (UC22, commun.xsd).
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://oliveconnect.tn/pressoirs"
+           xmlns="http://oliveconnect.tn/pressoirs"
+           xmlns:c="http://oliveconnect.tn/commun"
+           elementFormDefault="qualified"
+           version="1.0">
+
+    <xs:import namespace="http://oliveconnect.tn/commun" schemaLocation="commun.xsd"/>
+
+    <!-- Classe CapaciteTraitement (2.3) : capacité (kg/jour) communiquée pour une date ; RG20.1 >= 0 -->
+    <xs:complexType name="CapaciteTraitement">
+        <xs:sequence>
+            <xs:element name="date" type="xs:date"/>
+            <xs:element name="capacite" type="c:QuantitePositiveOuNulle"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Classe Pressoir (2.3) : collection « pressoirs ». /capaciteDisponible dérivée (RG20.2, RG11.4) -->
+    <xs:complexType name="Pressoir">
+        <xs:sequence>
+            <xs:element name="id" type="c:Identifiant" minOccurs="0"/>
+            <xs:element name="nom" type="c:TexteNonVide"/>
+            <xs:element name="localisation" type="c:TexteNonVide"/>
+            <xs:element name="capaciteTraitement" type="CapaciteTraitement" minOccurs="0" maxOccurs="unbounded"/>
+            <xs:element name="capaciteDisponible" type="xs:decimal" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+    <xs:element name="pressoir" type="Pressoir"/>
+    <xs:element name="pressoirs">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="pressoir" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC20 / E22 : capacité saisie ; document de capacité échangé avec le système du pressoir -->
+    <xs:element name="capacitePressoir">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="idPressoir" type="c:Identifiant"/>
+                <xs:element name="date" type="xs:date"/>
+                <xs:element name="capacite" type="c:QuantitePositiveOuNulle"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC23 : capacités fournies par le système du pressoir (import) -->
+    <xs:element name="capacitesPressoirs">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element ref="capacitePressoir" minOccurs="0" maxOccurs="unbounded"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+    <!-- UC19 : bordereau XML de réception transmis au système du pressoir -->
+    <xs:element name="bordereauReception">
+        <xs:complexType>
+            <xs:sequence>
+                <xs:element name="idReception" type="c:Identifiant"/>
+                <xs:element name="idPressoir" type="c:Identifiant"/>
+                <xs:element name="idTournee" type="c:Identifiant"/>
+                <xs:element name="idBenne" type="c:Identifiant"/>
+                <xs:element name="dateHeure" type="xs:dateTime"/>
+                <xs:element name="poids" type="c:QuantitePositive"/>
+                <xs:element name="classeQualite" type="c:Identifiant"/>
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+</xs:schema>

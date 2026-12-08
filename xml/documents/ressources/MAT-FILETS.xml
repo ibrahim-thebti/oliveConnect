@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materiel xmlns="http://oliveconnect.tn/ressources">
+    <code>MAT-FILETS</code>
+    <disponible>true</disponible>
+    <type>FILET</type>
+    <quantiteStock>40</quantiteStock>
+</materiel>

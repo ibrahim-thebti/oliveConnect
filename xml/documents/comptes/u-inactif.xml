@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Compte de démonstration (environnement de développement) -->
+<agriculteur xmlns="http://oliveconnect.tn/comptes">
+    <id>u-inactif</id>
+    <nom>Jaziri</nom>
+    <prenom>Ali</prenom>
+    <telephone>+21620000004</telephone>
+    <email>a.jaziri@exemple.tn</email>
+    <login>inactif</login>
+    <profil>AGRICULTEUR</profil>
+    <actif>false</actif>
+    <motDePasseHache>pbkdf2-sha256$600000$iMP2kz6aJONiM6C7sNaVYA==$y0548MOkO/whkWmV0vZHIE9Ndc+mJRIDpxAcSIX4MBU=</motDePasseHache>
+    <localite>Sakiet Ezzit</localite>
+</agriculteur>

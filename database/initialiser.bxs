@@ -1,0 +1,13 @@
+# OliveConnect - création de la base XML native « olivecollect » (BaseX).
+# À lancer depuis le dossier database :   basex initialiser.bxs
+# CREATE DB remplace la base si elle existe déjà (données de démonstration rechargées).
+# Une collection par classe persistante (2.3) ; les collections vides (recoltes, tournees, alertes,
+# notifications, receptions, inscriptions, approvisionnements, documents) sont créées au premier enregistrement.
+CREATE DB olivecollect
+ADD TO utilisateurs/ ../xml/documents/comptes
+ADD TO parametres/ ../xml/documents/parametres
+ADD TO campagnes/ ../xml/documents/campagnes
+ADD TO vergers/ ../xml/documents/vergers
+ADD TO pressoirs/ ../xml/documents/pressoirs
+ADD TO ressources/ ../xml/documents/ressources
+INFO DB

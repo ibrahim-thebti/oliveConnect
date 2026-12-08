@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verger xmlns="http://oliveconnect.tn/vergers">
+    <id>v-elbaraka</id>
+    <idAgriculteur>u-agri01</idAgriculteur>
+    <nom>Verger El Baraka</nom>
+    <superficie>2.2</superficie>
+    <latitude>34.7835</latitude>
+    <longitude>10.665</longitude>
+    <variete>CHEMLALI</variete>
+    <variete>CHETOUI</variete>
+    <niveauMaturite>55</niveauMaturite>
+    <mesureMaturite>
+        <dateHeure>2026-12-01T09:00:00+01:00</dateHeure>
+        <niveau>55</niveau>
+        <source>CAPTEUR</source>
+    </mesureMaturite>
+</verger>

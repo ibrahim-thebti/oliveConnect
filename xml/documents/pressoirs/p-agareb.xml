@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pressoir xmlns="http://oliveconnect.tn/pressoirs">
+    <id>p-agareb</id>
+    <nom>Huilerie d'Agareb</nom>
+    <localisation>Agareb, Sfax</localisation>
+    <capaciteTraitement>
+        <date>2026-10-15</date>
+        <capacite>8000</capacite>
+    </capaciteTraitement>
+</pressoir>

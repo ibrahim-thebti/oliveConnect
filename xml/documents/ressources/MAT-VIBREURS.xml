@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<materiel xmlns="http://oliveconnect.tn/ressources">
+    <code>MAT-VIBREURS</code>
+    <disponible>true</disponible>
+    <type>VIBREUR</type>
+    <quantiteStock>3</quantiteStock>
+</materiel>

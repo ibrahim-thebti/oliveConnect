@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<verger xmlns="http://oliveconnect.tn/vergers">
+    <id>v-agareb</id>
+    <idAgriculteur>u-agri02</idAgriculteur>
+    <nom>Verger Agareb</nom>
+    <superficie>3.1</superficie>
+    <latitude>34.742</latitude>
+    <longitude>10.53</longitude>
+    <variete>OUESLATI</variete>
+    <niveauMaturite>40</niveauMaturite>
+    <mesureMaturite>
+        <dateHeure>2026-12-01T09:00:00+01:00</dateHeure>
+        <niveau>40</niveau>
+        <source>CAPTEUR</source>
+    </mesureMaturite>
+</verger>
