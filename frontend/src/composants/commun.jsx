@@ -1,8 +1,9 @@
 // Composants partagés par les écrans (conventions communes des maquettes 1.4, §I.7) :
 // aide contextuelle « ? », messages sous le formulaire, chargement des données, libellés.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { lire } from '../services/api.js';
 import { liste } from '../services/xml.js';
+import Icone from './icones.jsx';
 
 // ------------------------------------------------------------------------------------------ données
 
@@ -51,18 +52,116 @@ export function useAction() {
 export function Retour({ retour }) {
   if (!retour) return null;
   return (
-    <div className={retour.succes ? 'succes' : 'erreur'} role={retour.succes ? 'status' : 'alert'}>
-      <p>{retour.message}</p>
-      {retour.details?.length > 0 && <ul>{retour.details.map((d) => <li key={d}>{d}</li>)}</ul>}
+    <div className={`alerte-msg ${retour.succes ? 'succes' : 'erreur'}`} role={retour.succes ? 'status' : 'alert'}>
+      <Icone nom={retour.succes ? 'succes' : 'erreur'} taille={20} />
+      <div>
+        <p>{retour.message}</p>
+        {retour.details?.length > 0 && <ul>{retour.details.map((d) => <li key={d}>{d}</li>)}</ul>}
+      </div>
     </div>
   );
 }
 
-/** Zone de chargement : affiche l'erreur de chargement ou le contenu. */
-export function Charge({ etat, children }) {
-  if (etat.chargement && !etat.donnees) return <p className="discret">Chargement…</p>;
-  if (etat.erreur) return <Retour retour={{ succes: false, message: etat.erreur.message, details: etat.erreur.details }} />;
+/** Squelette de chargement : quelques lignes grises à la place du contenu. */
+export function Squelette({ lignes = 4 }) {
+  return (
+    <div className="squelette" aria-busy="true" aria-live="polite">
+      <span className="sr-only">Chargement…</span>
+      {Array.from({ length: lignes }, (_, i) => <span key={i} className="squelette-ligne" style={{ width: `${92 - (i % 3) * 14}%` }} />)}
+    </div>
+  );
+}
+
+/** Zone de chargement : squelette, erreur de chargement (avec « Réessayer ») ou contenu. */
+export function Charge({ etat, children, lignes }) {
+  if (etat.chargement && !etat.donnees) return <Squelette lignes={lignes} />;
+  if (etat.erreur) {
+    return (
+      <div className="etat-erreur">
+        <Retour retour={{ succes: false, message: etat.erreur.message, details: etat.erreur.details }} />
+        {etat.recharger && <button type="button" className="secondaire-plein petit" onClick={etat.recharger}>Réessayer</button>}
+      </div>
+    );
+  }
   return children(etat.donnees);
+}
+
+/** État vide : icône, message et action pour en sortir. */
+export function EtatVide({ icone = 'feuille', titre, children, action }) {
+  return (
+    <div className="etat-vide">
+      <span className="etat-vide-icone"><Icone nom={icone} taille={26} /></span>
+      <p className="etat-vide-titre">{titre}</p>
+      {children && <p className="discret">{children}</p>}
+      {action}
+    </div>
+  );
+}
+
+const TONS = {
+  TERMINEE: 'succes', VALIDEE: 'succes', TRAITEE: 'succes', ACCEPTEE: 'succes', LIVRE: 'succes', MATURITE_OPTIMALE: 'succes',
+  PLANIFIEE: 'info', EN_COURS: 'info', PRISE_EN_CHARGE: 'info', PREVU: 'info',
+  EN_ATTENTE_VALIDATION: 'avert', EN_ATTENTE: 'avert', NOUVELLE: 'avert', PLUIE: 'avert',
+  URGENTE: 'danger', REFUSEE: 'danger', REJETEE: 'danger', RAVAGEURS: 'danger',
+};
+
+/** Pastille de statut (récolte, tournée, alerte, demande…) colorée selon son sens. */
+export function Statut({ code, children }) {
+  if (!code) return <span className="discret">—</span>;
+  return <span className={`statut ${TONS[code] ?? 'neutre'}`}>{children ?? libelle(code)}</span>;
+}
+
+/** Compte de 0 à la valeur quand le chiffre apparaît (sauf si l'utilisateur réduit les animations). */
+export function useCompteur(valeur, duree = 900) {
+  const cible = Number(valeur);
+  const [v, setV] = useState(Number.isFinite(cible) ? 0 : valeur);
+  const premier = useRef(true);
+  useEffect(() => {
+    if (!Number.isFinite(cible)) { setV(valeur); return undefined; }
+    const reduit = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduit || !premier.current) { setV(cible); return undefined; }
+    premier.current = false;
+    let image;
+    const debut = performance.now();
+    const pas = (t) => {
+      const p = Math.min(1, (t - debut) / duree);
+      setV(Math.round(cible * (1 - (1 - p) ** 3)));
+      if (p < 1) image = requestAnimationFrame(pas);
+    };
+    image = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(image);
+  }, [cible, valeur, duree]);
+  return v;
+}
+
+/** Indicateur chiffré : icône, valeur, libellé ; `unite` est ajoutée après la valeur. */
+export function Chiffre({ icone, valeur, unite, libelle: texte, anime = false }) {
+  const compte = useCompteur(anime ? valeur : NaN);
+  const affiche = anime && Number.isFinite(Number(valeur)) ? compte : valeur;
+  const nombre = typeof affiche === 'number' ? affiche.toLocaleString('fr-FR') : affiche;
+  return (
+    <div className="chiffre">
+      {icone && <span className="chiffre-icone"><Icone nom={icone} taille={20} /></span>}
+      <div>
+        <p className="chiffre-valeur">{nombre ?? '—'}{unite && <span className="chiffre-unite"> {unite}</span>}</p>
+        <p className="chiffre-libelle">{texte}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Barre de progression lisible (pourcentage). */
+export function Progression({ valeur, libelle: texte }) {
+  const n = Math.max(0, Math.min(100, Number(valeur) || 0));
+  return (
+    <span className="progression">
+      <span className="progression-piste" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={n}
+            aria-label={texte ?? 'Avancement'}>
+        <span className="progression-barre" style={{ width: `${n}%` }} />
+      </span>
+      <span className="progression-valeur">{n} %</span>
+    </span>
+  );
 }
 
 // ---------------------------------------------------------------------------------------------- aide
@@ -102,10 +201,20 @@ export function Aide({ ecran }) {
   const [ouverte, setOuverte] = useState(false);
   const { rubriques } = useReferentiels();
   const r = rubriques.find((x) => x.ecran === ecran);
+  const zone = useRef(null);
+  useEffect(() => {
+    if (!ouverte) return undefined;
+    const fermer = (e) => { if (e.key === 'Escape' || (e.type === 'mousedown' && !zone.current?.contains(e.target))) setOuverte(false); };
+    document.addEventListener('keydown', fermer);
+    document.addEventListener('mousedown', fermer);
+    return () => { document.removeEventListener('keydown', fermer); document.removeEventListener('mousedown', fermer); };
+  }, [ouverte]);
   return (
-    <span className="aide">
+    <span className="aide" ref={zone}>
       <button type="button" className="bouton-aide" aria-expanded={ouverte}
-              aria-label={`Aide de l'écran ${ecran}`} onClick={() => setOuverte(!ouverte)}>?</button>
+              aria-label={`Aide de l'écran ${ecran}`} title="Aide" onClick={() => setOuverte(!ouverte)}>
+        <Icone nom="aide" taille={18} />
+      </button>
       {ouverte && (
         <span className="bulle-aide" role="note">
           <strong>{r?.titre ?? ecran}</strong>
@@ -116,13 +225,19 @@ export function Aide({ ecran }) {
   );
 }
 
-/** Titre d'écran avec son aide. */
-export function Titre({ ecran, children }) {
+/** En-tête d'écran : titre, aide, phrase d'explication facultative et actions à droite. */
+export function Titre({ ecran, children, sousTitre, actions }) {
   return (
-    <div className="titre-ecran">
-      <h1>{children}</h1>
-      <Aide ecran={ecran} />
-    </div>
+    <header className="entete-page">
+      <div className="entete-page-texte">
+        <div className="titre-ecran">
+          <h1>{children}</h1>
+          <Aide ecran={ecran} />
+        </div>
+        {sousTitre && <p className="entete-page-sous-titre">{sousTitre}</p>}
+      </div>
+      {actions && <div className="entete-page-actions">{actions}</div>}
+    </header>
   );
 }
 
@@ -196,11 +311,11 @@ export function libelle(code) {
 
 /** Couleur de maturité (carte et listes) : vert pâle -> olive foncé ; seuil paramétré mis en évidence. */
 export function couleurMaturite(niveau, seuil = 70) {
-  if (niveau === undefined || niveau === null || niveau === '') return '#9aa08c';
+  if (niveau === undefined || niveau === null || niveau === '') return '#a3a796';
   const n = Number(niveau);
-  if (n >= seuil) return '#3d4f1f';
+  if (n >= seuil) return '#34431a';
   if (n >= seuil - 20) return '#7a8f3a';
-  return '#c3d69b';
+  return '#c6d69a';
 }
 
 export function Pastille({ niveau, seuil }) {

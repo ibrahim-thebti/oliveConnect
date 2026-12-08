@@ -1,7 +1,7 @@
 // E20 « Approvisionnements en matériel » — UC18 Gérer les approvisionnements en matériel.
 import { useState } from 'react';
 import {
-  Charge, Retour, Titre, aujourdhui, dateFr, libelle, useAction, useDonnees,
+  Charge, Retour, Statut, Titre, aujourdhui, dateFr, libelle, useAction, useDonnees,
 } from '../../composants/commun.jsx';
 import { appeler, envoyer, lire } from '../../services/api.js';
 import { NS, liste, racine } from '../../services/xml.js';
@@ -79,7 +79,7 @@ export default function Approvisionnements() {
                   <tbody>
                     {liste(x.approvisionnement).map((p) => (
                       <tr key={p.id}>
-                        <td>{p.codeMateriel}</td><td>{p.quantite}</td><td>{dateFr(p.datePrevue)}</td><td>{libelle(p.statut)}</td>
+                        <td>{p.codeMateriel}</td><td>{p.quantite}</td><td>{dateFr(p.datePrevue)}</td><td><Statut code={p.statut} /></td>
                         <td>{p.statut === 'PREVU' && <button type="button" className="petit" disabled={envoi} onClick={() => recevoir(p.id)}>Confirmer la réception</button>}</td>
                       </tr>
                     ))}

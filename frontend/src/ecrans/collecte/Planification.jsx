@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
-  Charge, Retour, Titre, aujourdhui, dateFr, kg, libelle, plusJours, useAction, useDonnees,
+  Charge, Progression, Retour, Statut, Titre, aujourdhui, dateFr, kg, libelle, plusJours, useAction, useDonnees,
 } from '../../composants/commun.jsx';
 import { appeler, envoyer, lire } from '../../services/api.js';
 import { NS, creerXml, liste, racine } from '../../services/xml.js';
@@ -142,7 +142,7 @@ export default function Planification() {
                   <td>{dateFr(t.date)}</td>
                   <td>{liste(t.affectation).filter((a) => a.annulee !== 'true').map((a) => a.nomVerger).join(', ')}</td>
                   <td>{t.nomChef}</td><td>{t.nomPressoir}</td><td>{kg(t.quantiteEstimee)}</td>
-                  <td>{libelle(t.statut)}{t.statut === 'EN_COURS' && ` (${t.avancement} %)`}
+                  <td><Statut code={t.statut} />{t.statut === 'EN_COURS' && <> <Progression valeur={t.avancement} /></>}
                     {t.statut === 'PLANIFIEE' && t.affectationsValidees !== 'true' && <><br /><span className="discret">ressources à affecter</span></>}
                     {liste(t.incident).length > 0 && <><br /><span className="alerte-texte">{liste(t.incident).length} incident(s)</span></>}</td>
                 </tr>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import CarteLeaflet from '../../composants/CarteLeaflet.jsx';
 import {
-  Charge, Retour, Titre, dateHeureFr, libelle, useAction, useDonnees,
+  Charge, Retour, Statut, Titre, dateHeureFr, libelle, useAction, useDonnees,
 } from '../../composants/commun.jsx';
 import { appeler, lire, motif } from '../../services/api.js';
 import { liste, racine } from '../../services/xml.js';
@@ -53,7 +53,7 @@ export default function AlertesATraiter() {
                   <tbody>
                     {alertes.map((x) => (
                       <tr key={x.id} className={choix === x.id ? 'choisi' : ''} onClick={() => setChoix(x.id)}>
-                        <td>{libelle(x.type)}</td><td>{x.nomVerger}</td><td>{dateHeureFr(x.dateHeure)}</td><td>{libelle(x.statut)}</td>
+                        <td>{libelle(x.type)}</td><td>{x.nomVerger}</td><td>{dateHeureFr(x.dateHeure)}</td><td><Statut code={x.statut} /></td>
                       </tr>
                     ))}
                   </tbody>
@@ -69,7 +69,7 @@ export default function AlertesATraiter() {
                       ? `${a.contexteMeteo.temperature} °C, pluie ${a.contexteMeteo.pluie} mm, humidité ${a.contexteMeteo.humidite} %`
                       : 'non disponible'}</li>
                     <li>Maturité : {a.contexteMaturite ? `${a.contexteMaturite.niveau} %` : 'non disponible'}</li>
-                    <li>Statut : {libelle(a.statut)}{a.decision && ` — ${a.decision}`}{a.motifRejet && ` — ${a.motifRejet}`}</li>
+                    <li>Statut : <Statut code={a.statut} />{a.decision && ` — ${a.decision}`}{a.motifRejet && ` — ${a.motifRejet}`}</li>
                   </ul>
                   {(a.statut === 'NOUVELLE' || a.statut === 'PRISE_EN_CHARGE') && (
                     <>

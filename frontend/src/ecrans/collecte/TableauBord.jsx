@@ -1,8 +1,9 @@
 // E15 « Tableau de bord des performances » — UC13 (Responsable de collecte).
 import { useState } from 'react';
 import {
-  Charge, Retour, Titre, aujourdhui, dateFr, kg, plusJours, useDonnees,
+  Charge, Chiffre, EtatVide, Progression, Retour, Titre, aujourdhui, dateFr, kg, plusJours, useDonnees,
 } from '../../composants/commun.jsx';
+import Icone from '../../composants/icones.jsx';
 import { lire, requete } from '../../services/api.js';
 import { liste } from '../../services/xml.js';
 
@@ -85,7 +86,7 @@ export default function TableauBord() {
 
   return (
     <main className="carte large">
-      <Titre ecran="E15">Tableau de bord des performances</Titre>
+      <Titre ecran="E15" sousTitre="Quantités, rendements et délais de la campagne.">Tableau de bord des performances</Titre>
       <form className="filtres" onSubmit={appliquer}>
         <label>Période
           <select value={f.periode} onChange={(e) => setF({ ...f, periode: e.target.value })}>
@@ -116,18 +117,18 @@ export default function TableauBord() {
       <Charge etat={etat}>
         {(tb) => {
           const parTournee = liste(tb.parTournee);
-          if (parTournee.length === 0) return <p className="info">Aucune donnée pour cette période</p>;
+          if (parTournee.length === 0) return <EtatVide icone="graphique" titre="Aucune donnée pour cette période">Choisissez une autre période ou retirez un filtre.</EtatVide>;
           return (
             <>
               <p className="discret">{tb.campagne ? `Campagne ${tb.campagne}` : ''}{tb.debut && ` depuis le ${dateFr(tb.debut)}`}{tb.fin && ` jusqu'au ${dateFr(tb.fin)}`}</p>
-              <ul className="chiffres">
-                <li><strong>{kg(tb.quantiteRecoltee)}</strong><span>récoltés</span></li>
-                <li><strong>{kg(tb.quantiteReceptionnee)}</strong><span>réceptionnés</span></li>
-                <li><strong>{tb.rendementMoyen} kg/ha</strong><span>rendement moyen</span></li>
-                <li><strong>{tb.tauxRemplissageMoyen} %</strong><span>remplissage des bennes</span></li>
-                <li><strong>{tb.delaiDeclarationCollecte} j</strong><span>déclaration → collecte</span></li>
-                <li><strong>{tb.delaiCollecteReception} j</strong><span>collecte → réception</span></li>
-              </ul>
+              <div className="grille-chiffres">
+                <Chiffre icone="panier" valeur={kg(tb.quantiteRecoltee)} libelle="récoltés" />
+                <Chiffre icone="goutte" valeur={kg(tb.quantiteReceptionnee)} libelle="réceptionnés" />
+                <Chiffre icone="tendance" valeur={tb.rendementMoyen} unite="kg/ha" libelle="rendement moyen" />
+                <Chiffre icone="camion" valeur={tb.tauxRemplissageMoyen} unite="%" libelle="remplissage des bennes" />
+                <Chiffre icone="horloge" valeur={tb.delaiDeclarationCollecte} unite="j" libelle="de la déclaration à la collecte" />
+                <Chiffre icone="horloge" valeur={tb.delaiCollecteReception} unite="j" libelle="de la collecte à la réception" />
+              </div>
               <Graphique jours={liste(tb.parJour)} />
               <h2>Par verger</h2>
               <table>
@@ -142,14 +143,14 @@ export default function TableauBord() {
                 <thead><tr><th>Date</th><th>Récolté</th><th>Réceptionné</th><th>Remplissage</th></tr></thead>
                 <tbody>{parTournee.map((t) => (
                   <tr key={t.idTournee}><td>{dateFr(t.date)}</td><td>{kg(t.quantiteRecoltee)}</td>
-                    <td>{kg(t.quantiteReceptionnee)}</td><td>{t.tauxRemplissage} %</td></tr>))}
+                    <td>{kg(t.quantiteReceptionnee)}</td><td><Progression valeur={t.tauxRemplissage} libelle="Remplissage" /></td></tr>))}
                 </tbody>
               </table>
             </>
           );
         }}
       </Charge>
-      <div className="actions"><button type="button" onClick={exporter}>Exporter le rapport (XML)</button></div>
+      <div className="actions"><button type="button" className="secondaire-plein" onClick={exporter}><Icone nom="telecharger" /> Exporter le rapport (XML)</button></div>
     </main>
   );
 }

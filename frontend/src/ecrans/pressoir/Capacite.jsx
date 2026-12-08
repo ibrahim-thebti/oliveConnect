@@ -1,7 +1,7 @@
 // E22 « Capacité de traitement » — UC20 Communiquer la capacité de traitement.
 import { useState } from 'react';
 import {
-  Charge, Retour, Titre, aujourdhui, dateFr, kg, libelle, useAction, useDonnees,
+  Charge, Chiffre, Progression, Retour, Statut, Titre, aujourdhui, dateFr, kg, libelle, useAction, useDonnees,
 } from '../../composants/commun.jsx';
 import { envoyer, lire } from '../../services/api.js';
 import { NS, liste } from '../../services/xml.js';
@@ -49,13 +49,23 @@ export default function Capacite() {
               {p && (
                 <section className="fiche">
                   <h2>{p.nom}</h2>
-                  <p>Capacité disponible aujourd'hui : {p.capaciteDisponible ? kg(p.capaciteDisponible) : 'non communiquée'}</p>
+                  <div className="grille-chiffres">
+                    <Chiffre icone="jauge" valeur={p.capaciteDisponible ? kg(p.capaciteDisponible) : 'non communiquée'} libelle="capacité disponible aujourd'hui" />
+                    <Chiffre icone="itineraire" valeur={prevues.length} libelle="tournées prévues" />
+                  </div>
                   <ul className="details">
                     {liste(p.capaciteTraitement).slice(-5).reverse().map((x) => <li key={x.date}>Depuis le {dateFr(x.date)} : {kg(x.capacite)} / jour</li>)}
                   </ul>
                   <h3>Réceptions prévues</h3>
                   {prevues.length === 0 ? <p className="discret">Aucune tournée prévue.</p> : (
-                    <ul className="details">{prevues.map((t) => <li key={t.id}>{dateFr(t.date)} : {kg(t.quantiteEstimee)} ({libelle(t.statut)})</li>)}</ul>
+                    <ul className="details">{prevues.map((t) => (
+                      <li key={t.id}>{dateFr(t.date)} : {kg(t.quantiteEstimee)} <Statut code={t.statut} />
+                        {Number(p.capaciteDisponible) > 0 && (
+                          <><br /><Progression valeur={Math.round((Number(t.quantiteEstimee) / Number(p.capaciteDisponible)) * 100)}
+                                              libelle="Part de la capacité du jour" /> <span className="discret">de la capacité du jour</span></>
+                        )}
+                      </li>))}
+                    </ul>
                   )}
                 </section>
               )}

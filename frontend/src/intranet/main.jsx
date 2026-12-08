@@ -3,10 +3,12 @@
 // consultation des tournées. [D] Mêmes services REST et mêmes droits par profil (ENF5) que l'application web.
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import {
-  Charge, Retour, dateFr, kg, libelle, useAction, useDonnees,
+  Charge, EtatVide, Progression, Retour, Squelette, Statut, dateFr, kg, useAction, useDonnees,
 } from '../composants/commun.jsx';
+import Coquille from '../composants/Coquille.jsx';
+import Icone from '../composants/icones.jsx';
 import Connexion from '../ecrans/Connexion.jsx';
 import FicheVerger from '../ecrans/agriculteur/FicheVerger.jsx';
 import Ressources from '../ecrans/logistique/Ressources.jsx';
@@ -16,10 +18,10 @@ import { NS, liste } from '../services/xml.js';
 import '../styles.css';
 
 const PAGES = [
-  ['vergers', 'Vergers', ['RESPONSABLE_COLLECTE', 'ADMINISTRATEUR']],
-  ['ressources', 'Équipements et ouvriers', ['RESPONSABLE_LOGISTIQUE']],
-  ['pressoirs', 'Pressoirs', ['ADMINISTRATEUR']],
-  ['tournees', 'Tournées', ['RESPONSABLE_COLLECTE', 'RESPONSABLE_LOGISTIQUE', 'CHEF_EQUIPE', 'RESPONSABLE_PRESSOIR', 'ADMINISTRATEUR']],
+  ['vergers', 'Vergers', ['RESPONSABLE_COLLECTE', 'ADMINISTRATEUR'], 'verger'],
+  ['ressources', 'Équipements et ouvriers', ['RESPONSABLE_LOGISTIQUE'], 'personnes'],
+  ['pressoirs', 'Pressoirs', ['ADMINISTRATEUR'], 'goutte'],
+  ['tournees', 'Tournées', ['RESPONSABLE_COLLECTE', 'RESPONSABLE_LOGISTIQUE', 'CHEF_EQUIPE', 'RESPONSABLE_PRESSOIR', 'ADMINISTRATEUR'], 'itineraire'],
 ];
 
 function pagesDe(compte) {
@@ -42,9 +44,12 @@ function Vergers() {
   const etat = useDonnees(() => lire('/vergers').then((v) => liste(v.verger)));
   return (
     <main className="carte large">
-      <h1>Vergers</h1>
+      <header className="entete-page">
+        <div className="entete-page-texte"><h1>Vergers</h1><p className="entete-page-sous-titre">Vergers saisis pour le compte des agriculteurs.</p></div>
+        <div className="entete-page-actions"><Link className="bouton" to="/vergers/nouveau"><Icone nom="plus" /> Saisir un verger</Link></div>
+      </header>
       <Charge etat={etat}>
-        {(vergers) => (
+        {(vergers) => (vergers.length === 0 ? <EtatVide icone="verger" titre="Aucun verger saisi" /> : (
           <table>
             <thead><tr><th>Nom</th><th>Agriculteur</th><th>Superficie</th><th>Variétés</th><th>Maturité</th></tr></thead>
             <tbody>
@@ -56,9 +61,8 @@ function Vergers() {
               ))}
             </tbody>
           </table>
-        )}
+        ))}
       </Charge>
-      <div className="actions"><Link className="bouton" to="/vergers/nouveau">Saisir un verger</Link></div>
     </main>
   );
 }
@@ -89,7 +93,8 @@ function Pressoirs() {
 
   return (
     <main className="carte large">
-      <h1>Pressoirs</h1>
+      <header className="entete-page"><div className="entete-page-texte"><h1>Pressoirs</h1>
+        <p className="entete-page-sous-titre">Choisissez un pressoir dans la liste pour le modifier.</p></div></header>
       <Charge etat={etat}>
         {(ps) => (
           <table>
@@ -104,6 +109,7 @@ function Pressoirs() {
           </table>
         )}
       </Charge>
+      <h2>{f.id ? 'Modifier le pressoir' : 'Ajouter un pressoir'}</h2>
       <form onSubmit={enregistrer} noValidate className="ligne-champs">
         <label>Nom *<input value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} /></label>
         <label>Localisation *<input value={f.localisation} onChange={(e) => setF({ ...f, localisation: e.target.value })} /></label>
@@ -120,9 +126,9 @@ function Tournees() {
   const etat = useDonnees(() => lire('/tournees').then((t) => liste(t.tournee)));
   return (
     <main className="carte large">
-      <h1>Tournées</h1>
+      <header className="entete-page"><div className="entete-page-texte"><h1>Tournées</h1></div></header>
       <Charge etat={etat}>
-        {(ts) => (ts.length === 0 ? <p className="info">Aucune tournée.</p> : (
+        {(ts) => (ts.length === 0 ? <EtatVide icone="itineraire" titre="Aucune tournée." /> : (
           <table>
             <thead><tr><th>Date</th><th>Vergers</th><th>Chef</th><th>Pressoir</th><th>Ressources</th><th>Statut</th></tr></thead>
             <tbody>
@@ -131,7 +137,7 @@ function Tournees() {
                   <td>{dateFr(t.date)}</td>
                   <td>{liste(t.affectation).filter((a) => a.annulee !== 'true').map((a) => a.nomVerger).join(', ')}</td>
                   <td>{t.nomChef}</td><td>{t.nomPressoir}</td><td>{liste(t.ressource).join(', ') || '—'}</td>
-                  <td>{libelle(t.statut)} ({t.avancement} %)</td>
+                  <td><Statut code={t.statut} /> <Progression valeur={t.avancement} /></td>
                 </tr>
               ))}
             </tbody>
@@ -144,7 +150,7 @@ function Tournees() {
 
 function Protege({ children }) {
   const { compte, chargement } = useSession();
-  if (chargement) return <p className="carte">Chargement…</p>;
+  if (chargement) return <main className="carte"><Squelette /></main>;
   if (!compte) return <Navigate to="/connexion" replace />;
   if (compte.profil === 'AGRICULTEUR') return <main className="carte"><p>L'application intranet est réservée aux employés de la coopérative.</p></main>;
   return children;
@@ -153,18 +159,7 @@ function Protege({ children }) {
 function Intranet() {
   const { compte, seDeconnecter } = useSession();
   const accueil = (c) => `/${pagesDe(c)[0]?.[0] ?? 'tournees'}`;
-  return (
-    <>
-      <header className="entete">
-        <span className="marque">OliveConnect · Intranet</span>
-        {compte && (
-          <span className="compte">{compte.prenom} {compte.nom}
-            <button type="button" className="secondaire" onClick={seDeconnecter}>Se déconnecter</button></span>
-        )}
-      </header>
-      {compte && compte.profil !== 'AGRICULTEUR' && (
-        <nav className="menu">{pagesDe(compte).map(([c, l]) => <NavLink key={c} to={`/${c}`}>{l}</NavLink>)}</nav>
-      )}
+  const routes = (
       <Routes>
         <Route path="/connexion" element={<Connexion destination={accueil} inscription={false} />} />
         <Route path="/vergers" element={<Protege><Vergers /></Protege>} />
@@ -174,7 +169,13 @@ function Intranet() {
         <Route path="/tournees" element={<Protege><Tournees /></Protege>} />
         <Route path="*" element={compte ? <Navigate to={accueil(compte)} replace /> : <Navigate to="/connexion" replace />} />
       </Routes>
-    </>
+  );
+  if (!compte || compte.profil === 'AGRICULTEUR') return routes;
+  const groupes = [{ titre: 'Intranet de saisie', liens: pagesDe(compte).map(([c, l, , icone]) => ({ to: `/${c}`, libelle: l, icone })) }];
+  return (
+    <Coquille groupes={groupes} compte={compte} seDeconnecter={seDeconnecter} accueil={accueil(compte)} sousTitre="Intranet">
+      {routes}
+    </Coquille>
   );
 }
 

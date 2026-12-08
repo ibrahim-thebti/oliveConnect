@@ -1,7 +1,8 @@
 // Espaces de l'Application web (parties du composant « Application web », étape 3.2) : menu propre à chaque
 // profil (§I.7) et écrans des maquettes 1.4. La navigation suit la carte de navigation de la 1.4.
 import { useCallback, useEffect, useState } from 'react';
-import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Coquille from '../composants/Coquille.jsx';
 import { lire } from '../services/api.js';
 import { useSession } from '../services/session.jsx';
 import { liste } from '../services/xml.js';
@@ -31,12 +32,13 @@ import Parametres from './administration/Parametres.jsx';
 const RCO = ['RESPONSABLE_COLLECTE'];
 const CHEF = ['CHEF_EQUIPE'];
 
-/** menu : [chemin, libellé, profils (facultatif)] ; ecrans : [chemin, élément, profils (facultatif)]. */
+/** menu : [chemin, libellé, profils (facultatif), icône] ; ecrans : [chemin, élément, profils (facultatif)]. */
 export const ESPACES = {
   agriculteur: {
     titre: 'Espace agriculteur',
     profils: ['AGRICULTEUR'],
-    menu: [['', 'Vergers'], ['recolte', 'Récolte'], ['alerte', 'Alerte'], ['suivi', 'Suivi'], ['collectes', 'Collecte prévue']],
+    menu: [['', 'Mes vergers', null, 'verger'], ['recolte', 'Déclarer une récolte', null, 'panier'], ['collectes', 'Collecte prévue', null, 'camion'],
+      ['suivi', 'Suivi', null, 'suivi'], ['alerte', 'Signaler une alerte', null, 'alerte']],
     ecrans: [
       ['', <MesVergers />], ['vergers/:id', <FicheVerger />], ['recolte', <DeclarerRecolte />],
       ['collectes', <CollectePrevue />], ['alerte', <SignalerAlerte />], ['suivi', <Suivi />],
@@ -45,8 +47,9 @@ export const ESPACES = {
   collecte: {
     titre: 'Espace collecte et terrain',
     profils: ['RESPONSABLE_COLLECTE', 'CHEF_EQUIPE'],
-    menu: [['demandes', 'Demandes', RCO], ['tournees', 'Tournées', RCO], ['alertes', 'Alertes', RCO], ['carte', 'Carte', RCO],
-      ['tableau-bord', 'Tableau de bord', RCO], ['terrain', 'Tournée du jour', CHEF]],
+    menu: [['tableau-bord', 'Tableau de bord', RCO, 'graphique'], ['demandes', 'Demandes', RCO, 'boite'],
+      ['tournees', 'Tournées', RCO, 'itineraire'], ['alertes', 'Alertes', RCO, 'alerte'], ['carte', 'Carte des vergers', RCO, 'carte'],
+      ['terrain', 'Tournée du jour', CHEF, 'itineraire']],
     ecrans: [
       ['', null], ['demandes', <Demandes />, RCO], ['tournees', <Planification />, RCO], ['alertes', <AlertesATraiter />, RCO],
       ['carte', <CarteVergers />, RCO], ['tableau-bord', <TableauBord />, RCO],
@@ -58,7 +61,8 @@ export const ESPACES = {
   logistique: {
     titre: 'Espace logistique',
     profils: ['RESPONSABLE_LOGISTIQUE'],
-    menu: [['', 'Ressources'], ['affectations', 'Affectations'], ['calendrier', 'Calendrier'], ['approvisionnements', 'Approvisionnements']],
+    menu: [['', 'Ressources', null, 'personnes'], ['affectations', 'Affectations', null, 'presse'], ['calendrier', 'Calendrier', null, 'calendrier'],
+      ['approvisionnements', 'Approvisionnements', null, 'colis']],
     ecrans: [
       ['', <Ressources />], ['affectations', <Affectations />], ['calendrier', <Calendrier />], ['approvisionnements', <Approvisionnements />],
     ],
@@ -66,13 +70,13 @@ export const ESPACES = {
   pressoir: {
     titre: 'Espace pressoir',
     profils: ['RESPONSABLE_PRESSOIR'],
-    menu: [['', 'Réceptions'], ['capacite', 'Capacité']],
+    menu: [['', 'Réceptions', null, 'goutte'], ['capacite', 'Capacité', null, 'jauge']],
     ecrans: [['', <Reception />], ['capacite', <Capacite />]],
   },
   administration: {
     titre: "Console d'administration",
     profils: ['ADMINISTRATEUR'],
-    menu: [['', 'Comptes'], ['parametres', 'Paramètres'], ['echanges', 'Échanges XML']],
+    menu: [['', 'Comptes', null, 'personnes'], ['parametres', 'Paramètres', null, 'reglages'], ['echanges', 'Échanges XML', null, 'echanges']],
     ecrans: [['', <Comptes />], ['parametres', <Parametres />], ['echanges', <Echanges />]],
   },
 };
@@ -92,20 +96,22 @@ function useNonLues() {
 
 export default function Espace({ cle }) {
   const espace = ESPACES[cle];
-  const { compte } = useSession();
+  const { compte, seDeconnecter } = useSession();
   const [nonLues, actualiser] = useNonLues();
   const permis = (profils) => !profils || profils.includes(compte.profil);
+  const groupes = [
+    {
+      titre: espace.titre,
+      liens: espace.menu.filter(([, , p]) => permis(p)).map(([chemin, libelle, , icone]) => ({
+        to: `/${cle}${chemin ? `/${chemin}` : ''}`, libelle, icone, end: chemin === '',
+      })),
+    },
+    { titre: 'Compte', liens: [{ to: `/${cle}/notifications`, libelle: 'Notifications', icone: 'cloche', badge: nonLues }] },
+  ];
 
   return (
-    <>
-      <nav className="menu" aria-label={espace.titre}>
-        {espace.menu.filter(([, , p]) => permis(p)).map(([chemin, libelle]) => (
-          <NavLink key={chemin} to={`/${cle}${chemin ? `/${chemin}` : ''}`} end={chemin === ''}>{libelle}</NavLink>
-        ))}
-        <NavLink to={`/${cle}/notifications`}>
-          Notifications{nonLues > 0 && <span className="badge" aria-label={`${nonLues} non lues`}>{nonLues}</span>}
-        </NavLink>
-      </nav>
+    <Coquille groupes={groupes} compte={compte} seDeconnecter={seDeconnecter} accueil={`/${cle}`}
+              notifications={{ to: `/${cle}/notifications`, nonLues }}>
       <Routes>
         {espace.ecrans.filter(([, , p]) => permis(p)).map(([chemin, element]) => (
           <Route key={chemin || 'index'} index={chemin === ''} path={chemin || undefined}
@@ -114,6 +120,6 @@ export default function Espace({ cle }) {
         <Route path="notifications" element={<Notifications onChangement={actualiser} />} />
         <Route path="*" element={<Navigate to={`/${cle}`} replace />} />
       </Routes>
-    </>
+    </Coquille>
   );
 }

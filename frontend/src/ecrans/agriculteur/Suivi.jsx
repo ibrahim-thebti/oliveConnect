@@ -1,7 +1,9 @@
 // E10 « Suivi récoltes et alertes » — UC08 Suivre l'avancement de ses récoltes et alertes.
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Charge, Titre, dateFr, dateHeureFr, libelle, useDonnees } from '../../composants/commun.jsx';
+import {
+  Charge, Progression, Statut, Titre, dateFr, dateHeureFr, libelle, useDonnees,
+} from '../../composants/commun.jsx';
 import { lire } from '../../services/api.js';
 import { liste } from '../../services/xml.js';
 
@@ -49,9 +51,9 @@ export default function Suivi() {
                       <tr key={c.recolte.id} className={choix === c.recolte.id ? 'choisi' : ''} onClick={() => setChoix(c.recolte.id)}>
                         <td>{c.recolte.nomVerger}<br /><span className="discret">souhaitée le {dateFr(c.recolte.dateSouhaitee)}</span></td>
                         <td>{libelle(c.recolte.type)}</td>
-                        <td>{libelle(c.recolte.statutDemande)}{c.recolte.statutDemande === 'VALIDEE' && ` · ${libelle(c.recolte.statut)}`}
+                        <td className="boutons-ligne"><Statut code={c.recolte.statutDemande} />{c.recolte.statutDemande === 'VALIDEE' && <Statut code={c.recolte.statut} />}
                           {c.recolte.motifRefus && <><br /><span className="discret">Motif : {c.recolte.motifRefus}</span></>}</td>
-                        <td><progress max="100" value={avancement(c)} /> {avancement(c)} %</td>
+                        <td><Progression valeur={avancement(c)} /></td>
                       </tr>
                     ))}
                   </tbody>
@@ -62,7 +64,7 @@ export default function Suivi() {
                   <tbody>
                     {alertes.map((a) => (
                       <tr key={a.id} className={choix === a.id ? 'choisi' : ''} onClick={() => setChoix(a.id)}>
-                        <td>{libelle(a.type)}</td><td>{a.nomVerger}</td><td>{dateHeureFr(a.dateHeure)}</td><td>{libelle(a.statut)}</td>
+                        <td>{libelle(a.type)}</td><td>{a.nomVerger}</td><td>{dateHeureFr(a.dateHeure)}</td><td><Statut code={a.statut} /></td>
                       </tr>
                     ))}
                   </tbody>
