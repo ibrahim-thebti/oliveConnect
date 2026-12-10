@@ -6,6 +6,7 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 import tn.oliveconnect.commun.Sante;
 import tn.oliveconnect.donnees.EntrepotXML;
@@ -20,11 +21,11 @@ public class SanteResource {
 
     @GET
     @Produces(MediaType.APPLICATION_XML)
-    public Sante sante() {
+    public Response sante() {
         Sante s = new Sante();
         s.setApplication("OliveConnect");
         s.setVersion("0.1.0");
         s.setBaseDisponible(entrepot.disponible());
-        return s;
+        return Xml.ok(s);
     }
 }

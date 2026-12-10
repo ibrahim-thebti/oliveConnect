@@ -59,15 +59,15 @@ public class SessionsResource {
         Utilisateur compte = gestionnaire.authentifier(demande.getIdentifiant(), demande.getMotDePasse());
         SessionUtilisateur session = SessionUtilisateur.de(compte);
         session.ouvrir(requete);
-        return Response.ok(xml(session)).build();
+        return Xml.ok(xml(session));
     }
 
     @GET
     @Path("courante")
     @Produces(MediaType.APPLICATION_XML)
     @ProfilsAutorises
-    public Session courante() {
-        return xml(SessionUtilisateur.courante(requete));
+    public Response courante() {
+        return Xml.ok(xml(SessionUtilisateur.courante(requete)));
     }
 
     @DELETE
