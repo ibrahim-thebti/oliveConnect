@@ -2,6 +2,7 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /repo
 COPY . .
+RUN mkdir -p /repo/frontend/dist
 WORKDIR /repo/backend
 RUN mvn -q -DskipTests -pl olivecollect-api -am package
 
